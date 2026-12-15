@@ -16,7 +16,7 @@ export const LeadershipSection: React.FC = () => {
   return (
     <section
       id="leadership"
-      className="border-t border-[var(--border-hairline)] py-16 lg:py-20"
+      className="border-t border-[var(--border-hairline)] py-14 lg:py-18"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <ScrollReveal>

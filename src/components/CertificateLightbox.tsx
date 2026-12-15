@@ -1,27 +1,53 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { Award, BadgeCheck, X } from 'lucide-react';
-import { CertificateItem } from '../data/portfolio';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { Award, BadgeCheck, ChevronLeft, ChevronRight, X } from 'lucide-react';
+import { CERTIFICATES, CertificateItem } from '../data/portfolio';
 
 interface CertificateLightboxProps {
   certificate: CertificateItem | null;
   onClose: () => void;
+  onSelectCertificate?: (cert: CertificateItem) => void;
 }
 
 export const CertificateLightbox: React.FC<CertificateLightboxProps> = ({
   certificate,
   onClose,
+  onSelectCertificate,
 }) => {
   const closeBtnRef = useRef<HTMLButtonElement | null>(null);
   const [imgFailed, setImgFailed] = useState(false);
 
+  const currentIdx = certificate
+    ? CERTIFICATES.findIndex((c) => c.id === certificate.id)
+    : -1;
+
+  const goPrev = useCallback(() => {
+    if (!onSelectCertificate || currentIdx < 0) return;
+    const prevIdx = (currentIdx - 1 + CERTIFICATES.length) % CERTIFICATES.length;
+    onSelectCertificate(CERTIFICATES[prevIdx]);
+  }, [currentIdx, onSelectCertificate]);
+
+  const goNext = useCallback(() => {
+    if (!onSelectCertificate || currentIdx < 0) return;
+    const nextIdx = (currentIdx + 1) % CERTIFICATES.length;
+    onSelectCertificate(CERTIFICATES[nextIdx]);
+  }, [currentIdx, onSelectCertificate]);
+
+  useEffect(() => {
+    setImgFailed(false);
+  }, [certificate?.id]);
+
   useEffect(() => {
     if (!certificate) return;
-    setImgFailed(false);
     closeBtnRef.current?.focus();
 
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         onClose();
+      } else if (event.key === 'ArrowLeft') {
+        goPrev();
+      } else if (event.key === 'ArrowRight') {
+        goNext();
       }
     };
 
@@ -33,96 +59,120 @@ export const CertificateLightbox: React.FC<CertificateLightboxProps> = ({
       document.body.style.overflow = prevOverflow;
       window.removeEventListener('keydown', onKeyDown);
     };
-  }, [certificate, onClose]);
+  }, [certificate, onClose, goPrev, goNext]);
 
-  if (!certificate) return null;
+  if (!certificate || typeof document === 'undefined') return null;
 
-  return (
+  return createPortal(
     <div
       role="dialog"
       aria-modal="true"
       aria-labelledby="cert-lightbox-title"
       onClick={onClose}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4 backdrop-blur-md sm:p-6"
+      className="fixed inset-0 z-[9990] flex items-center justify-center bg-slate-950/80 p-3 backdrop-blur-sm sm:p-6"
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="editorial-card animate-stage-enter relative flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-3xl"
+        className="editorial-card relative flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl shadow-2xl"
       >
         {/* Top Header */}
-        <div className="flex items-start justify-between gap-4 border-b border-[var(--border-hairline)] bg-[var(--bg-surface)] px-5 py-4 sm:px-6">
-          <div>
+        <div className="flex items-center justify-between gap-4 border-b border-[var(--border-hairline)] bg-[var(--bg-surface)] px-4 py-3.5 sm:px-6">
+          <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold uppercase tracking-wider text-[var(--accent-primary)]">
+              <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--accent-primary)]">
                 <Award className="h-3.5 w-3.5" />
                 {certificate.issuer}
               </span>
-              <span className="inline-flex items-center gap-1 rounded-md border border-[var(--accent-secondary-border)] bg-[var(--accent-secondary-soft)] px-2 py-0.5 font-mono text-[11px] font-semibold text-[var(--accent-secondary)]">
+              <span className="inline-flex items-center gap-1 rounded-md border border-[var(--accent-secondary-border)] bg-[var(--accent-secondary-soft)] px-2 py-0.5 font-mono text-[10px] font-semibold text-[var(--accent-secondary)]">
                 <BadgeCheck className="h-3 w-3" />
                 {certificate.badge}
               </span>
+              {currentIdx >= 0 && (
+                <span className="font-mono text-[10px] text-[var(--text-faint)]">
+                  {String(currentIdx + 1).padStart(2, '0')} /{' '}
+                  {String(CERTIFICATES.length).padStart(2, '0')}
+                </span>
+              )}
             </div>
             <h2
               id="cert-lightbox-title"
-              className="mt-1.5 font-display text-xl font-bold text-[var(--text-primary)] sm:text-2xl"
+              className="mt-1 truncate font-display text-lg font-bold text-[var(--text-primary)] sm:text-xl"
             >
               {certificate.title}
             </h2>
           </div>
 
-          <button
-            ref={closeBtnRef}
-            type="button"
-            onClick={onClose}
-            aria-label="Close certificate lightbox (ESC)"
-            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-[var(--text-primary)] transition-colors hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)]"
-          >
-            <X className="h-5 w-5" />
-          </button>
-        </div>
-
-        {/* High-Resolution Certificate Stage */}
-        <div className="flex-1 overflow-y-auto bg-[var(--bg-subtle)] p-4 sm:p-6">
-          <div className="flex min-h-[300px] items-center justify-center overflow-hidden rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-3 sm:min-h-[420px]">
-            {!imgFailed ? (
-              <img
-                src={certificate.imagePath}
-                alt={`${certificate.issuer} — ${certificate.title} certificate`}
-                onError={() => setImgFailed(true)}
-                className="max-h-[60vh] w-auto rounded-lg object-contain"
-              />
-            ) : (
-              /* Clean Architectural Framed Preview Fallback */
-              <div className="w-full max-w-xl rounded-2xl border-2 border-dashed border-[var(--border-strong)] bg-[var(--bg-subtle)] p-6 text-center sm:p-10">
-                <div className="mx-auto inline-flex h-12 w-12 items-center justify-center rounded-full border border-[var(--accent-primary-border)] bg-[var(--accent-primary-soft)] text-[var(--accent-primary)]">
-                  <Award className="h-6 w-6" />
-                </div>
-                <div className="mt-4 font-mono text-xs font-semibold uppercase tracking-widest text-[var(--accent-primary)]">
-                  {certificate.issuer} // {certificate.scoreOrMeta}
-                </div>
-                <h3 className="mt-2 font-display text-2xl font-bold text-[var(--text-primary)]">
-                  {certificate.title}
-                </h3>
-                <p className="mt-2 text-sm leading-relaxed text-[var(--text-muted)]">
-                  {certificate.description}
-                </p>
-                <div className="mt-5 inline-block rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3 py-1.5 font-mono text-[11px] text-[var(--text-faint)]">
-                  Asset path ready: public{certificate.imagePath}
-                </div>
-              </div>
+          <div className="flex shrink-0 items-center gap-1.5">
+            {onSelectCertificate && (
+              <>
+                <button
+                  type="button"
+                  onClick={goPrev}
+                  aria-label="Previous certificate"
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-[var(--text-primary)] transition-colors hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)]"
+                >
+                  <ChevronLeft className="h-4 w-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={goNext}
+                  aria-label="Next certificate"
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-[var(--text-primary)] transition-colors hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)]"
+                >
+                  <ChevronRight className="h-4 w-4" />
+                </button>
+              </>
             )}
+
+            <button
+              ref={closeBtnRef}
+              type="button"
+              onClick={onClose}
+              aria-label="Close certificate lightbox (ESC)"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-[var(--text-primary)] transition-colors hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)]"
+            >
+              <X className="h-4 w-4" />
+            </button>
           </div>
         </div>
 
-        {/* Bottom Credential Metadata */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-hairline)] bg-[var(--bg-surface)] px-5 py-3.5 font-mono text-xs text-[var(--text-muted)] sm:px-6">
-          <span>
-            <strong className="text-[var(--text-primary)]">{certificate.scoreOrMeta}</strong> •{' '}
-            {certificate.description}
+        {/* Full-fit Certificate Viewport */}
+        <div className="flex flex-1 items-center justify-center overflow-hidden bg-[var(--bg-subtle)] p-3 sm:p-5">
+          {!imgFailed ? (
+            <img
+              src={encodeURI(certificate.imagePath)}
+              alt={`${certificate.issuer} — ${certificate.title} certificate`}
+              onError={() => setImgFailed(true)}
+              className="max-h-[68vh] w-auto max-w-full rounded-lg border border-[var(--border-hairline)] bg-white object-contain shadow-sm"
+            />
+          ) : (
+            <div className="w-full max-w-lg rounded-2xl border-2 border-dashed border-[var(--border-strong)] bg-[var(--bg-surface)] p-8 text-center">
+              <div className="mx-auto inline-flex h-11 w-11 items-center justify-center rounded-full border border-[var(--accent-primary-border)] bg-[var(--accent-primary-soft)] text-[var(--accent-primary)]">
+                <Award className="h-5 w-5" />
+              </div>
+              <div className="mt-3 font-mono text-xs font-semibold uppercase tracking-widest text-[var(--accent-primary)]">
+                {certificate.issuer} • {certificate.scoreOrMeta}
+              </div>
+              <h3 className="mt-2 font-display text-xl font-bold text-[var(--text-primary)]">
+                {certificate.title}
+              </h3>
+              <p className="mt-2 text-sm text-[var(--text-muted)]">{certificate.description}</p>
+              <div className="mt-4 inline-block rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-3 py-1 font-mono text-[11px] text-[var(--text-faint)]">
+                Drop image at: public{certificate.imagePath}
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Concise Footer */}
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-hairline)] bg-[var(--bg-surface)] px-4 py-2.5 font-mono text-[11px] text-[var(--text-muted)] sm:px-6">
+          <span className="truncate font-medium text-[var(--text-primary)]">
+            {certificate.scoreOrMeta}
           </span>
-          <span className="shrink-0 text-[var(--text-faint)]">Press ESC to close</span>
+          <span className="shrink-0 text-[var(--text-faint)]">← / → Switch • ESC Close</span>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };

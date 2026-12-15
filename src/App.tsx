@@ -6,6 +6,7 @@ import { CertificateLightbox } from './components/CertificateLightbox';
 import { CertificationsSection } from './components/CertificationsSection';
 import { CustomCursor } from './components/CustomCursor';
 import { EntryCoverGate } from './components/EntryCoverGate';
+import { ExperienceModal } from './components/ExperienceModal';
 import { ExperienceTimeline } from './components/ExperienceTimeline';
 import { HeroSection } from './components/HeroSection';
 import { LeadershipSection } from './components/LeadershipSection';
@@ -13,7 +14,13 @@ import { Navbar } from './components/Navbar';
 import { ProjectCaseStudyView } from './components/ProjectCaseStudyView';
 import { ProjectsGrid } from './components/ProjectsGrid';
 import { ScrollProgressBar } from './components/ScrollProgressBar';
-import { CertificateItem, PROFILE, ProjectItem, RoleLens } from './data/portfolio';
+import {
+  CertificateItem,
+  ExperienceItem,
+  PROFILE,
+  ProjectItem,
+  RoleLens,
+} from './data/portfolio';
 import { useTheme } from './hooks/useTheme';
 
 export function App() {
@@ -21,6 +28,7 @@ export function App() {
   const [enteredWorkspace, setEnteredWorkspace] = useState(false);
   const [activeLens, setActiveLens] = useState<RoleLens>('All Systems');
   const [activeProject, setActiveProject] = useState<ProjectItem | null>(null);
+  const [activeExperience, setActiveExperience] = useState<ExperienceItem | null>(null);
   const [activeCertificate, setActiveCertificate] = useState<CertificateItem | null>(null);
   const [emailCopied, setEmailCopied] = useState(false);
 
@@ -38,6 +46,7 @@ export function App() {
 
   const handleBackToCover = useCallback(() => {
     setActiveProject(null);
+    setActiveExperience(null);
     setActiveCertificate(null);
     setEnteredWorkspace(false);
     window.scrollTo({ top: 0, behavior: 'auto' });
@@ -110,7 +119,7 @@ export function App() {
 
             <ArchitectureMatrix activeLens={activeLens} />
 
-            <ExperienceTimeline />
+            <ExperienceTimeline onSelectExperience={setActiveExperience} />
 
             <LeadershipSection />
 
@@ -119,9 +128,15 @@ export function App() {
 
           <ActionFooter onCopyEmail={handleCopyEmail} emailCopied={emailCopied} />
 
+          <ExperienceModal
+            experience={activeExperience}
+            onClose={() => setActiveExperience(null)}
+          />
+
           <CertificateLightbox
             certificate={activeCertificate}
             onClose={() => setActiveCertificate(null)}
+            onSelectCertificate={setActiveCertificate}
           />
         </div>
       )}

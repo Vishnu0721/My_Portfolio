@@ -33,17 +33,19 @@ export const ScrollReveal: React.FC<ScrollRevealProps> = ({
           }
         }
       },
-      { threshold: 0.08, rootMargin: '0px 0px -32px 0px' }
+      { threshold: 0.04, rootMargin: '0px 0px -12px 0px' }
     );
 
     observer.observe(el);
     return () => observer.disconnect();
   }, []);
 
+  const cappedDelay = Math.min(delayMs, 160);
+
   return (
     <div
       ref={ref}
-      style={{ transitionDelay: `${delayMs}ms` }}
+      style={{ transitionDelay: `${cappedDelay}ms` }}
       className={`reveal-base ${visible ? 'reveal-visible' : ''} ${className}`}
     >
       {children}

@@ -68,6 +68,11 @@ export interface ProjectItem {
    * Populate with a live deployment URL to switch the Case Study CTA to "Launch Live App ↗".
    */
   liveUrl?: string;
+  demoVideo?: {
+    label: string;
+    driveUrl: string;
+    embedUrl: string;
+  };
   screenshots: ProjectScreenshot[];
   architectureDiagram: DataFlowNode[];
   engineeringBreakdown: string[];
@@ -87,13 +92,18 @@ export interface ArchitectureLayer {
 }
 
 export interface ExperienceItem {
+  id: string;
   role: string;
   company: string;
   period: string;
   location: string;
   type: string;
+  summary: string;
   highlights: string[];
   stack: string[];
+  certificatePath: string;
+  certificateTitle: string;
+  certificateBadge: string;
 }
 
 export interface LeadershipItem {
@@ -111,7 +121,11 @@ export interface CertificateItem {
   badge: string;
   scoreOrMeta: string;
   imagePath: string;
-  category: 'Academic & NPTEL' | 'Hackathon & Leadership' | 'Industry & Coding';
+  category:
+    | 'Academic & NPTEL'
+    | 'Hackathon & Leadership'
+    | 'Internship & Cloud'
+    | 'Industry & Coding';
   description: string;
 }
 
@@ -190,21 +204,22 @@ export const PROJECTS: ProjectItem[] = [
     stack: ['React', 'Three.js', 'Qiskit', 'FastAPI', 'Plotly.js', 'NumPy'],
     githubUrl: 'https://github.com/Vishnu0721',
     liveUrl: '', // Add deployed URL here to render "Launch Live App ↗"
+    demoVideo: {
+      label: 'QuantumViz Demo Video',
+      driveUrl:
+        'https://drive.google.com/file/d/1bNfEFYgm8RGu_A50GRoUBPZnZ7qVdLBU/view?usp=sharing',
+      embedUrl: 'https://drive.google.com/file/d/1bNfEFYgm8RGu_A50GRoUBPZnZ7qVdLBU/preview',
+    },
     screenshots: [
       {
-        src: '/screenshots/quantumviz-1.png',
-        caption: 'Multi-qubit 3D Bloch sphere canvas with live gate rotation vectors',
-        viewLabel: '01 // Interactive 3D Bloch Viewport',
+        src: '/screenshots/QuantumViz/Screenshot 2026-12-15 105553.png',
+        caption: 'Multi-qubit 3D Bloch sphere canvas with live gate rotation & circuit controls',
+        viewLabel: '01 // 3D Bloch Viewport',
       },
       {
-        src: '/screenshots/quantumviz-2.png',
-        caption: 'OpenQASM parser & step-by-step circuit execution timeline',
-        viewLabel: '02 // OpenQASM AST & Gate Stepper',
-      },
-      {
-        src: '/screenshots/quantumviz-3.png',
-        caption: 'Depolarizing noise comparison & Plotly fidelity diagnostics',
-        viewLabel: '03 // Noise & Fidelity Telemetry',
+        src: '/screenshots/QuantumViz/Screenshot 2026-12-15 105641.png',
+        caption: 'OpenQASM parser, partial-trace statevector & fidelity analysis',
+        viewLabel: '02 // Circuit & Fidelity View',
       },
     ],
     architectureDiagram: [
@@ -270,19 +285,49 @@ export const PROJECTS: ProjectItem[] = [
     liveUrl: '',
     screenshots: [
       {
-        src: '/screenshots/disaster-monitoring-1.png',
-        caption: 'Geospatial disaster detection map with live SNS alert feed',
-        viewLabel: '01 // Geospatial Alert Dashboard',
+        src: '/screenshots/Satellite Based Disaster Monitoring/WPS Photo(1).png',
+        caption: 'Satellite disaster monitoring platform overview & alert console',
+        viewLabel: '01 // Command Overview',
       },
       {
-        src: '/screenshots/disaster-monitoring-2.png',
-        caption: 'PyTorch CLIP + MobileNetV2 ensemble confidence matrix',
-        viewLabel: '02 // Ensemble Inference Scoring',
+        src: '/screenshots/Satellite Based Disaster Monitoring/WPS Photo(2).png',
+        caption: 'Geospatial disaster detection & regional map telemetry',
+        viewLabel: '02 // Geospatial Map',
       },
       {
-        src: '/screenshots/disaster-monitoring-3.png',
-        caption: 'AWS S3 → Lambda → DynamoDB → SNS serverless architecture trace',
-        viewLabel: '03 // AWS Event-Driven Pipeline',
+        src: '/screenshots/Satellite Based Disaster Monitoring/WPS Photo(3).png',
+        caption: 'PyTorch CLIP + MobileNetV2 ensemble disaster classification output',
+        viewLabel: '03 // Model Inference',
+      },
+      {
+        src: '/screenshots/Satellite Based Disaster Monitoring/WPS Photo(4).png',
+        caption: 'Flood, Wildfire, Cyclone, and Normal confidence breakdown',
+        viewLabel: '04 // Confidence Matrix',
+      },
+      {
+        src: '/screenshots/Satellite Based Disaster Monitoring/WPS Photo(5).png',
+        caption: 'AWS S3 upload & Lambda serverless inference pipeline workflow',
+        viewLabel: '05 // AWS Lambda Flow',
+      },
+      {
+        src: '/screenshots/Satellite Based Disaster Monitoring/WPS Photo(6).png',
+        caption: 'DynamoDB event logging & historical alert audit table',
+        viewLabel: '06 // DynamoDB Audit',
+      },
+      {
+        src: '/screenshots/Satellite Based Disaster Monitoring/WPS Photo(7).png',
+        caption: 'Amazon SNS real-time alert dispatch & notification pipeline',
+        viewLabel: '07 // SNS Dispatch',
+      },
+      {
+        src: '/screenshots/Satellite Based Disaster Monitoring/WPS Photo(8).png',
+        caption: 'Multi-region satellite tile analysis & incident tracking',
+        viewLabel: '08 // Incident Tracking',
+      },
+      {
+        src: '/screenshots/Satellite Based Disaster Monitoring/WPS Photo(9).png',
+        caption: 'System evaluation metrics & 80–90% classification accuracy summary',
+        viewLabel: '09 // Accuracy Metrics',
       },
     ],
     architectureDiagram: [
@@ -339,21 +384,52 @@ export const PROJECTS: ProjectItem[] = [
     stack: ['Python', 'LightGBM', 'Streamlit', 'Scikit-Learn'],
     githubUrl: 'https://github.com/Vishnu0721',
     liveUrl: '',
+    demoVideo: {
+      label: 'Concept Explanation Video',
+      driveUrl:
+        'https://drive.google.com/file/d/1RISzPQU2SBr_nEO9TkVGN1JHENePSzYB/view?usp=sharing',
+      embedUrl: 'https://drive.google.com/file/d/1RISzPQU2SBr_nEO9TkVGN1JHENePSzYB/preview',
+    },
     screenshots: [
       {
-        src: '/screenshots/phantomguard-1.png',
-        caption: 'Executive SLA triage queue & phantom stock-out risk leaderboard',
-        viewLabel: '01 // SLA Case Tracker',
+        src: '/screenshots/PhantomGuard/Screenshot 2026-12-15 110329.png',
+        caption: 'PhantomGuard operational overview & role-based landing console',
+        viewLabel: '01 // Platform Overview',
       },
       {
-        src: '/screenshots/phantomguard-2.png',
-        caption: 'LightGBM demand-vs-POS divergence anomaly plots',
-        viewLabel: '02 // Demand Forecasting Core',
+        src: '/screenshots/PhantomGuard/Screenshot 2026-12-15 111532.png',
+        caption: 'Executive SLA triage queue & phantom stock-out risk detection',
+        viewLabel: '02 // SLA Triage Console',
       },
       {
-        src: '/screenshots/phantomguard-3.png',
-        caption: 'Role-based store ops & interactive annual ROI savings calculator',
-        viewLabel: '03 // RBAC & ROI Calculator',
+        src: '/screenshots/PhantomGuard/Screenshot 2026-12-15 111746.png',
+        caption: 'LightGBM demand-vs-POS divergence & anomaly scoring view',
+        viewLabel: '03 // Demand Divergence Core',
+      },
+      {
+        src: '/screenshots/PhantomGuard/Screenshot 2026-12-15 111807.png',
+        caption: 'Store-level inventory health & injected fault evaluation',
+        viewLabel: '04 // Store Inventory Health',
+      },
+      {
+        src: '/screenshots/PhantomGuard/Screenshot 2026-12-15 111819.png',
+        caption: 'SKU risk prioritization & threshold alert breakdown',
+        viewLabel: '05 // SKU Risk Breakdown',
+      },
+      {
+        src: '/screenshots/PhantomGuard/Screenshot 2026-12-15 111835.png',
+        caption: 'Case lifecycle tracking & store manager audit assignment',
+        viewLabel: '06 // Case Audit Tracker',
+      },
+      {
+        src: '/screenshots/PhantomGuard/Screenshot 2026-12-15 111849.png',
+        caption: 'Model precision/accuracy telemetry & diagnostic metrics',
+        viewLabel: '07 // Model Diagnostics',
+      },
+      {
+        src: '/screenshots/PhantomGuard/Screenshot 2026-12-15 111901.png',
+        caption: 'Interactive annual ROI & shrinkage recovery savings calculator',
+        viewLabel: '08 // ROI Savings Calculator',
       },
     ],
     architectureDiagram: [
@@ -408,22 +484,17 @@ export const PROJECTS: ProjectItem[] = [
       'Multi-service edge fleet monitoring platform featuring Complex Event Processing (CEP) threshold alerts and webhook-driven remote OS commands (Restart, OTA Update, RDP) over persistent bidirectional sockets.',
     stack: ['React', 'FastAPI', 'Socket.IO', 'Webhooks'],
     githubUrl: 'https://github.com/Vishnu0721',
-    liveUrl: '',
+    liveUrl: 'https://my.wiot.app/',
     screenshots: [
       {
-        src: '/screenshots/wiot-1.png',
-        caption: 'Live edge fleet NOC with CPU, thermal & heartbeat status',
-        viewLabel: '01 // Edge Fleet Topology',
+        src: '/screenshots/wiot/Screenshot 2026-12-15 114530.png',
+        caption: 'wIoT centralized edge device fleet dashboard & live telemetry status',
+        viewLabel: '01 // Edge Fleet NOC',
       },
       {
-        src: '/screenshots/wiot-2.png',
-        caption: 'CEP threshold alert rules & automated incident webhooks',
-        viewLabel: '02 // CEP Alert Engine',
-      },
-      {
-        src: '/screenshots/wiot-3.png',
-        caption: 'Remote OS command console (Restart / OTA Update / RDP)',
-        viewLabel: '03 // Remote Dispatch Console',
+        src: '/screenshots/wiot/Screenshot 2026-12-15 114544.png',
+        caption: 'CEP threshold alert rules & remote OS webhook dispatch controls',
+        viewLabel: '02 // Alerts & Remote Dispatch',
       },
     ],
     architectureDiagram: [
@@ -481,18 +552,18 @@ export const PROJECTS: ProjectItem[] = [
     liveUrl: '',
     screenshots: [
       {
-        src: '/screenshots/winspark-1.png',
-        caption: 'WPF desktop observer monitoring active processes & automation queue',
+        src: '/screenshots/winSpark/Screenshot 2026-12-14 134759.png',
+        caption: 'winSpark .NET 8 WPF desktop observer & active workflow monitor',
         viewLabel: '01 // WPF Observer Shell',
       },
       {
-        src: '/screenshots/winspark-2.png',
-        caption: 'Windows UI Automation tree + OCR verification gate',
-        viewLabel: '02 // UI Tree & OCR Check',
+        src: '/screenshots/winSpark/Screenshot 2026-12-14 134813.png',
+        caption: 'Windows UI Automation inspection + OCR verification pipeline',
+        viewLabel: '02 // UI Tree & OCR Gate',
       },
       {
-        src: '/screenshots/winspark-3.png',
-        caption: 'SQLite execution audit logs & AI service orchestration hooks',
+        src: '/screenshots/winSpark/Screenshot 2026-12-14 134843.png',
+        caption: 'SQLite execution audit logs & AI service orchestration panel',
         viewLabel: '03 // Audit Store & LLM Hooks',
       },
     ],
@@ -549,19 +620,25 @@ export const PROJECTS: ProjectItem[] = [
     stack: ['Arduino', 'Python Flask', 'MediaPipe', 'JavaScript'],
     githubUrl: 'https://github.com/Vishnu0721',
     liveUrl: '',
+    demoVideo: {
+      label: 'PerformanceScale Demo Video',
+      driveUrl:
+        'https://drive.google.com/file/d/1aoCqj6swHI1GLyQ2q1NVbg3SmuEWNl6R/view?usp=sharing',
+      embedUrl: 'https://drive.google.com/file/d/1aoCqj6swHI1GLyQ2q1NVbg3SmuEWNl6R/preview',
+    },
     screenshots: [
       {
-        src: '/screenshots/performancescale-1.png',
+        src: '/screenshots/Performance_Scale/Screenshot 2026-12-14 141144.png',
         caption: 'Biometric kiosk interface capturing height, weight & BMI telemetry',
         viewLabel: '01 // Biometric Sensor Capture',
       },
       {
-        src: '/screenshots/performancescale-2.png',
+        src: '/screenshots/Performance_Scale/Screenshot 2026-12-14 141158.png',
         caption: 'Flask ranking matrix matching biomechanics to footwear specs',
         viewLabel: '02 // Flask Ranking Engine',
       },
       {
-        src: '/screenshots/performancescale-3.png',
+        src: '/screenshots/Performance_Scale/Screenshot 2026-12-14 141220.png',
         caption: 'MediaPipe real-time AR virtual shoe try-on mirror',
         viewLabel: '03 // MediaPipe AR Overlay',
       },
@@ -660,28 +737,40 @@ export const ARCHITECTURE_LAYERS: ArchitectureLayer[] = [
 
 export const EXPERIENCES: ExperienceItem[] = [
   {
+    id: 'apssdc-aws',
     role: 'AWS Cloud DevOps Intern',
     company: 'APSSDC',
     period: 'May 2026 – Jul 2026',
     location: 'Andhra Pradesh, India',
     type: 'Cloud & DevOps',
+    summary:
+      'Completed summer online internship focused on AWS Cloud Computing & DevOps automation, containerized deployment workflows, and scalable VPC-backed hosting.',
     highlights: [
       'Engineered CI/CD deployment workflows and containerized application workloads on AWS cloud-native infrastructure.',
       'Configured and managed core AWS services (EC2, VPC, S3, DynamoDB) for secure, scalable service hosting.',
     ],
     stack: ['AWS EC2', 'VPC', 'S3', 'DynamoDB', 'CI/CD', 'Containers'],
+    certificatePath: '/certificates/AWS Intern.png',
+    certificateTitle: 'APSSDC — AWS Cloud Computing & DevOps Certificate',
+    certificateBadge: 'Verified Internship Certificate',
   },
   {
+    id: 'pantech-fullstack',
     role: 'Full Stack Developer Intern',
     company: 'Pantech.ai',
     period: 'Jul 2025 – Oct 2025',
     location: 'Remote / India',
     type: 'Full-Stack Engineering',
+    summary:
+      'Built production RESTful APIs and responsive React.js user interfaces for real-time data applications, optimizing backend throughput and cross-device UI responsiveness.',
     highlights: [
       'Architected RESTful backend APIs and responsive React.js interfaces for real-time data applications, improving backend response efficiency.',
       'Delivered end-to-end full-stack dashboards across desktop and mobile viewports.',
     ],
     stack: ['React.js', 'REST APIs', 'Python / Node', 'Responsive UI'],
+    certificatePath: '/certificates/Full stack web development intern.png',
+    certificateTitle: 'Pantech.ai — Full Stack Web Development Certificate',
+    certificateBadge: 'Verified Internship Certificate',
   },
 ];
 
@@ -734,7 +823,7 @@ export const CERTIFICATES: CertificateItem[] = [
     issuer: 'NPTEL',
     badge: 'Elite + Silver',
     scoreOrMeta: '82% Consolidated Score',
-    imagePath: '/certificates/nptel-iot.png',
+    imagePath: '/certificates/IOT-nptel.png',
     category: 'Academic & NPTEL',
     description:
       'IIT Kharagpur NPTEL certification covering IoT protocols, edge sensing architectures, and cloud telemetry integration.',
@@ -745,18 +834,18 @@ export const CERTIFICATES: CertificateItem[] = [
     issuer: 'NPTEL',
     badge: 'Elite + Silver',
     scoreOrMeta: '82% Consolidated Score',
-    imagePath: '/certificates/nptel-se.png',
+    imagePath: '/certificates/Software Engineering -nptel.png',
     category: 'Academic & NPTEL',
     description:
       'Software lifecycle engineering, architectural modeling, testing methodologies, and maintainable system design.',
   },
   {
     id: 'nptel-oop',
-    title: 'Object-Oriented Programming',
+    title: 'Fundamentals of Object-Oriented Programming',
     issuer: 'NPTEL',
     badge: 'Elite + Silver',
     scoreOrMeta: '76% Consolidated Score',
-    imagePath: '/certificates/nptel-oop.png',
+    imagePath: '/certificates/fundamentals of oops.png',
     category: 'Academic & NPTEL',
     description:
       'Object-oriented design principles, polymorphism, encapsulation, and clean software abstraction patterns.',
@@ -785,11 +874,11 @@ export const CERTIFICATES: CertificateItem[] = [
   },
   {
     id: 'infosys-java',
-    title: 'Java Programming Certification',
+    title: 'Programming Using Java',
     issuer: 'Infosys Springboard',
     badge: 'Verified Credential',
     scoreOrMeta: 'Core Java & OOP',
-    imagePath: '/certificates/infosys-java.png',
+    imagePath: '/certificates/programming using java.png',
     category: 'Industry & Coding',
     description:
       'Comprehensive Java language certification covering collections, concurrency fundamentals, and enterprise OOP.',
@@ -811,7 +900,7 @@ export const CERTIFICATES: CertificateItem[] = [
     issuer: 'CodeChef',
     badge: '500+ Problems Solved',
     scoreOrMeta: 'Python & DSA',
-    imagePath: '/certificates/codechef-python.png',
+    imagePath: '/certificates/python - codechef.png',
     category: 'Industry & Coding',
     description:
       'Verified Python proficiency paired with 500+ algorithmic problem-solving milestones on CodeChef.',

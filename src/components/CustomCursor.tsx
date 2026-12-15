@@ -1,10 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
 
-type CursorMode = 'default' | 'magnetic' | 'project' | 'certificate';
+type CursorMode = 'default' | 'interactive' | 'project' | 'certificate';
 
 export const CustomCursor: React.FC = () => {
-  const dotRef = useRef<HTMLDivElement | null>(null);
   const ringRef = useRef<HTMLDivElement | null>(null);
+  const labelRef = useRef<HTMLDivElement | null>(null);
   const [enabled, setEnabled] = useState(false);
   const [visible, setVisible] = useState(false);
   const [mode, setMode] = useState<CursorMode>('default');
@@ -15,7 +15,6 @@ export const CustomCursor: React.FC = () => {
     if (!finePointer || reducedMotion) return;
 
     setEnabled(true);
-    document.documentElement.classList.add('has-custom-cursor');
 
     let mouseX = -100;
     let mouseY = -100;
@@ -28,17 +27,21 @@ export const CustomCursor: React.FC = () => {
       mouseY = event.clientY;
       setVisible(true);
 
+      if (labelRef.current) {
+        labelRef.current.style.transform = `translate3d(${mouseX + 16}px, ${mouseY + 18}px, 0)`;
+      }
+
       const target = event.target as HTMLElement | null;
       const modeEl = target?.closest<HTMLElement>('[data-cursor-mode]');
       if (modeEl) {
         const attr = modeEl.getAttribute('data-cursor-mode') as CursorMode | null;
-        if (attr === 'project' || attr === 'certificate' || attr === 'magnetic') {
+        if (attr === 'project' || attr === 'certificate' || attr === 'interactive') {
           setMode(attr);
           return;
         }
       }
       if (target?.closest('a, button, [role="button"]')) {
-        setMode('magnetic');
+        setMode('interactive');
         return;
       }
       setMode('default');
@@ -47,12 +50,9 @@ export const CustomCursor: React.FC = () => {
     const onMouseLeave = () => setVisible(false);
 
     const animate = () => {
-      ringX += (mouseX - ringX) * 0.18;
-      ringY += (mouseY - ringY) * 0.18;
+      ringX += (mouseX - ringX) * 0.52;
+      ringY += (mouseY - ringY) * 0.52;
 
-      if (dotRef.current) {
-        dotRef.current.style.transform = `translate3d(${mouseX}px, ${mouseY}px, 0) translate(-50%, -50%)`;
-      }
       if (ringRef.current) {
         ringRef.current.style.transform = `translate3d(${ringX}px, ${ringY}px, 0) translate(-50%, -50%)`;
       }
@@ -68,46 +68,39 @@ export const CustomCursor: React.FC = () => {
       cancelAnimationFrame(rafId);
       window.removeEventListener('mousemove', onMouseMove);
       document.removeEventListener('mouseleave', onMouseLeave);
-      document.documentElement.classList.remove('has-custom-cursor');
     };
   }, []);
 
   if (!enabled) return null;
 
-  const isPill = mode === 'project' || mode === 'certificate';
-  const pillText = mode === 'project' ? 'Open Case →' : 'View Credential';
+  const isContextPill = mode === 'project' || mode === 'certificate';
+  const pillText = mode === 'project' ? 'Open Case →' : 'View Certificate';
 
   return (
     <div
       aria-hidden="true"
-      className={`pointer-events-none fixed inset-0 z-[9999] transition-opacity duration-150 ${
+      className={`pointer-events-none fixed inset-0 z-[9995] transition-opacity duration-100 ${
         visible ? 'opacity-100' : 'opacity-0'
       }`}
     >
-      {/* 8px precision dot */}
+      {/* Subtle non-blocking accent ring around native hardware cursor */}
       <div
-        ref={dotRef}
-        className={`fixed top-0 left-0 h-2 w-2 rounded-full bg-[var(--accent-primary)] transition-opacity duration-150 ${
-          isPill ? 'opacity-0' : 'opacity-100'
+        ref={ringRef}
+        className={`fixed top-0 left-0 rounded-full border transition-[width,height,border-color,background-color] duration-150 ${
+          mode === 'default'
+            ? 'h-6 w-6 border-[var(--border-strong)]/60 bg-transparent'
+            : 'h-9 w-9 border-[var(--accent-primary)]/70 bg-[var(--accent-primary-soft)]'
         }`}
       />
 
-      {/* 36px spring-interpolated outer ring / context pill */}
+      {/* Compact offset context badge */}
       <div
-        ref={ringRef}
-        className={`fixed top-0 left-0 flex items-center justify-center rounded-full border transition-all duration-200 ${
-          isPill
-            ? 'h-8 w-auto border-[var(--accent-primary)] bg-[var(--accent-primary)] px-3.5 text-white shadow-lg dark:text-[#090D16]'
-            : mode === 'magnetic'
-              ? 'h-12 w-12 border-[var(--accent-primary)] bg-[var(--accent-primary-soft)]'
-              : 'h-9 w-9 border-[var(--border-strong)] bg-transparent'
+        ref={labelRef}
+        className={`fixed top-0 left-0 rounded-md border border-[var(--border-hairline)] bg-[var(--bg-surface)]/95 px-2 py-0.5 font-mono text-[10px] font-semibold text-[var(--accent-primary)] shadow-sm backdrop-blur-xs transition-opacity duration-100 ${
+          isContextPill ? 'opacity-100' : 'opacity-0'
         }`}
       >
-        {isPill && (
-          <span className="whitespace-nowrap font-mono text-[11px] font-semibold tracking-tight">
-            {pillText}
-          </span>
-        )}
+        {pillText}
       </div>
     </div>
   );

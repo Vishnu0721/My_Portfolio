@@ -38,10 +38,10 @@ interface HashRouteState {
 
 function parseHashRoute(hash: string): HashRouteState {
   const clean = hash.trim();
-  if (clean === '#cover') {
+  if (!clean || clean === '#' || clean === '#cover') {
     return { enteredWorkspace: false, project: null, sectionAnchor: null };
   }
-  if (!clean || clean === '#' || clean === '#workspace') {
+  if (clean === '#workspace') {
     return { enteredWorkspace: true, project: null, sectionAnchor: null };
   }
 

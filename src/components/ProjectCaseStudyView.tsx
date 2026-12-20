@@ -1,18 +1,26 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import {
+  AlertCircle,
   ArrowLeft,
+  ArrowRight,
   ArrowUpRight,
+  Check,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
   Film,
   Images,
+  Link2,
   Pause,
   Play,
+  Sparkles,
 } from 'lucide-react';
 import { ProjectItem } from '../data/portfolio';
 import { ThemeMode } from '../hooks/useTheme';
 import { ArchitectureBlueprint } from './ArchitectureBlueprint';
+import { ErrorBoundary } from './ErrorBoundary';
+import { ProjectMedia } from './ProjectMedia';
+import { ProjectVisualLab } from './ProjectVisualLab';
 import { ThemeToggle } from './ThemeToggle';
 
 interface ProjectCaseStudyViewProps {
@@ -20,6 +28,14 @@ interface ProjectCaseStudyViewProps {
   theme: ThemeMode;
   onToggleTheme: () => void;
   onBack: () => void;
+}
+
+function prefersReducedMotion(): boolean {
+  return (
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  );
 }
 
 export const ProjectCaseStudyView: React.FC<ProjectCaseStudyViewProps> = ({
@@ -30,8 +46,13 @@ export const ProjectCaseStudyView: React.FC<ProjectCaseStudyViewProps> = ({
 }) => {
   const [mediaMode, setMediaMode] = useState<'screenshots' | 'video'>('screenshots');
   const [slideIdx, setSlideIdx] = useState(0);
-  const [autoPlay, setAutoPlay] = useState(false);
+  const [autoPlay, setAutoPlay] = useState(() => !prefersReducedMotion());
+  const [isHoveringMedia, setIsHoveringMedia] = useState(false);
+  const [linkCopied, setLinkCopied] = useState(false);
   const [failedSlides, setFailedSlides] = useState<Record<number, boolean>>({});
+  const [tabVisible, setTabVisible] = useState(() =>
+    typeof document === 'undefined' ? true : document.visibilityState === 'visible'
+  );
 
   const slides = project.screenshots;
   const totalSlides = slides.length;
@@ -41,7 +62,9 @@ export const ProjectCaseStudyView: React.FC<ProjectCaseStudyViewProps> = ({
     window.scrollTo({ top: 0, behavior: 'auto' });
     setSlideIdx(0);
     setFailedSlides({});
-    setAutoPlay(false);
+    setIsHoveringMedia(false);
+    setLinkCopied(false);
+    setAutoPlay(!prefersReducedMotion());
     setMediaMode('screenshots');
   }, [project.id]);
 
@@ -49,9 +72,9 @@ export const ProjectCaseStudyView: React.FC<ProjectCaseStudyViewProps> = ({
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         onBack();
-      } else if (mediaMode === 'screenshots' && event.key === 'ArrowRight') {
+      } else if (mediaMode === 'screenshots' && totalSlides > 1 && event.key === 'ArrowRight') {
         setSlideIdx((i) => (i + 1) % totalSlides);
-      } else if (mediaMode === 'screenshots' && event.key === 'ArrowLeft') {
+      } else if (mediaMode === 'screenshots' && totalSlides > 1 && event.key === 'ArrowLeft') {
         setSlideIdx((i) => (i - 1 + totalSlides) % totalSlides);
       }
     };
@@ -60,12 +83,51 @@ export const ProjectCaseStudyView: React.FC<ProjectCaseStudyViewProps> = ({
   }, [onBack, totalSlides, mediaMode]);
 
   useEffect(() => {
-    if (!autoPlay || mediaMode !== 'screenshots' || totalSlides <= 1) return;
-    const timer = window.setInterval(() => {
+    if (typeof document === 'undefined') return;
+    const onVisibilityChange = () => setTabVisible(document.visibilityState === 'visible');
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    return () => document.removeEventListener('visibilitychange', onVisibilityChange);
+  }, []);
+
+  useEffect(() => {
+    if (
+      !autoPlay ||
+      !tabVisible ||
+      isHoveringMedia ||
+      mediaMode !== 'screenshots' ||
+      totalSlides <= 1
+    ) {
+      return;
+    }
+    const timer = window.setTimeout(() => {
       setSlideIdx((i) => (i + 1) % totalSlides);
     }, 3600);
-    return () => window.clearInterval(timer);
-  }, [autoPlay, mediaMode, totalSlides]);
+    return () => window.clearTimeout(timer);
+  }, [autoPlay, tabVisible, isHoveringMedia, mediaMode, slideIdx, totalSlides]);
+
+  useEffect(() => {
+    if (!linkCopied) return;
+    const timer = window.setTimeout(() => setLinkCopied(false), 2200);
+    return () => window.clearTimeout(timer);
+  }, [linkCopied]);
+
+  const handleCopyShareLink = useCallback(async () => {
+    const shareUrl = window.location.href;
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      setLinkCopied(true);
+    } catch {
+      const textarea = document.createElement('textarea');
+      textarea.value = shareUrl;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand('copy');
+      document.body.removeChild(textarea);
+      setLinkCopied(true);
+    }
+  }, []);
 
   const hasLiveUrl = Boolean(project.liveUrl && project.liveUrl.trim().length > 0);
   const primaryHref = hasLiveUrl ? project.liveUrl! : project.githubUrl;
@@ -99,12 +161,34 @@ export const ProjectCaseStudyView: React.FC<ProjectCaseStudyViewProps> = ({
           </button>
 
           <div className="hidden items-center gap-2 font-mono text-xs text-[var(--text-muted)] md:flex">
-            <span>CASE STUDY //</span>
+            <span>CASE STUDY ·</span>
             <span className="font-semibold text-[var(--text-primary)]">{project.shortTitle}</span>
             <span>• ESC to return</span>
           </div>
 
-          <ThemeToggle theme={theme} onToggle={onToggleTheme} />
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={handleCopyShareLink}
+              data-cursor-mode="magnetic"
+              aria-label="Copy direct link to this case study"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3 py-2 font-mono text-xs font-medium text-[var(--text-primary)] shadow-xs transition-colors hover:border-[var(--accent-primary-border)] hover:text-[var(--accent-primary)]"
+            >
+              {linkCopied ? (
+                <>
+                  <Check className="h-3.5 w-3.5 text-[var(--accent-secondary)]" />
+                  <span className="text-[var(--accent-secondary)]">Copied Link</span>
+                </>
+              ) : (
+                <>
+                  <Link2 className="h-3.5 w-3.5 text-[var(--accent-primary)]" />
+                  <span className="hidden sm:inline">Share Case</span>
+                </>
+              )}
+            </button>
+
+            <ThemeToggle theme={theme} onToggle={onToggleTheme} />
+          </div>
         </div>
       </header>
 
@@ -150,49 +234,100 @@ export const ProjectCaseStudyView: React.FC<ProjectCaseStudyViewProps> = ({
               ))}
             </div>
 
-            {/* Problem Statement */}
-            <section className="editorial-card rounded-2xl p-5">
+            {/* Visual Challenge -> Engineered Solution Split */}
+            <section className="space-y-3">
               <h2 className="font-mono text-xs font-semibold uppercase tracking-wider text-[var(--accent-primary)]">
-                01 // Problem Statement
+                01 · Challenge &amp; Engineered Solution
               </h2>
-              <p className="mt-2.5 text-sm leading-relaxed text-[var(--text-muted)]">
-                {project.problemStatement}
-              </p>
+
+              <div className="grid grid-cols-1 items-stretch gap-3 sm:grid-cols-[1fr_24px_1fr]">
+                {/* Problem Card */}
+                <div className="editorial-card flex flex-col justify-between rounded-2xl p-4">
+                  <div>
+                    <div className="inline-flex items-center gap-1.5 rounded-md border border-[var(--accent-tertiary-border)] bg-[var(--accent-tertiary-soft)] px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--accent-tertiary)]">
+                      <AlertCircle className="h-3 w-3" />
+                      <span>Gap Identified</span>
+                    </div>
+                    <p className="mt-2.5 text-xs leading-relaxed text-[var(--text-muted)]">
+                      {project.problemStatement}
+                    </p>
+                  </div>
+                </div>
+
+                {/* Flow Connector */}
+                <div
+                  aria-hidden="true"
+                  className="hidden items-center justify-center text-[var(--accent-primary)] sm:flex"
+                >
+                  <ArrowRight className="h-4 w-4" />
+                </div>
+
+                {/* Solution Card */}
+                <div className="editorial-card flex flex-col justify-between rounded-2xl border-[var(--accent-secondary-border)] p-4">
+                  <div>
+                    <div className="inline-flex items-center gap-1.5 rounded-md border border-[var(--accent-secondary-border)] bg-[var(--accent-secondary-soft)] px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--accent-secondary)]">
+                      <Sparkles className="h-3 w-3" />
+                      <span>Engineered Fix</span>
+                    </div>
+                    <p className="mt-2.5 text-xs font-medium leading-relaxed text-[var(--text-primary)]">
+                      {project.valueProp}
+                    </p>
+                  </div>
+
+                  {project.telemetryMetrics[0] && (
+                    <div className="mt-3 flex items-center justify-between border-t border-[var(--border-hairline)] pt-2 font-mono text-[10px]">
+                      <span className="text-[var(--text-faint)]">
+                        {project.telemetryMetrics[0].label}
+                      </span>
+                      <span className="font-bold text-[var(--accent-secondary)]">
+                        {project.telemetryMetrics[0].value}
+                      </span>
+                    </div>
+                  )}
+                </div>
+              </div>
             </section>
 
             {/* System Architecture & Pipeline */}
             <section className="space-y-3">
               <h2 className="font-mono text-xs font-semibold uppercase tracking-wider text-[var(--accent-primary)]">
-                02 // System Architecture &amp; Pipeline
+                02 · System Architecture &amp; Pipeline
               </h2>
               <ArchitectureBlueprint
                 nodes={project.architectureDiagram}
-                title={`${project.shortTitle} // End-to-End Pipeline`}
+                title={`${project.shortTitle} · End-to-End Pipeline`}
               />
             </section>
 
             {/* Key Engineering Highlights */}
-            <section className="editorial-card rounded-2xl p-5">
+            <section className="space-y-3">
               <h2 className="font-mono text-xs font-semibold uppercase tracking-wider text-[var(--accent-secondary)]">
-                03 // Key Engineering Highlights
+                03 · Key Engineering Highlights
               </h2>
-              <ul className="mt-3 space-y-2.5">
-                {project.engineeringBreakdown.map((point) => (
-                  <li
+              <div className="grid grid-cols-1 gap-2.5">
+                {project.engineeringBreakdown.map((point, idx) => (
+                  <div
                     key={point}
-                    className="flex items-start gap-2.5 text-sm leading-relaxed text-[var(--text-muted)]"
+                    className="editorial-card flex items-start gap-3.5 rounded-2xl p-4"
                   >
-                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent-secondary)]" />
-                    <span>{point}</span>
-                  </li>
+                    <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-[var(--accent-secondary-border)] bg-[var(--accent-secondary-soft)] font-mono text-[11px] font-bold text-[var(--accent-secondary)]">
+                      0{idx + 1}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="text-xs leading-relaxed text-[var(--text-muted)] sm:text-[13px]">
+                        {point}
+                      </p>
+                    </div>
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent-secondary)]/75" />
+                  </div>
                 ))}
-              </ul>
+              </div>
             </section>
 
             {/* Tech Stack Badges */}
             <section>
               <h2 className="mb-2.5 font-mono text-xs font-semibold uppercase tracking-wider text-[var(--text-faint)]">
-                04 // Tech Stack
+                04 · Tech Stack
               </h2>
               <div className="flex flex-wrap gap-2">
                 {project.stack.map((tech) => (
@@ -264,7 +399,7 @@ export const ProjectCaseStudyView: React.FC<ProjectCaseStudyViewProps> = ({
                       {autoPlay ? (
                         <>
                           <Pause className="h-3 w-3 text-[var(--accent-primary)]" />
-                          <span>Auto</span>
+                          <span>{isHoveringMedia ? 'Paused (Hover)' : 'Auto'}</span>
                         </>
                       ) : (
                         <>
@@ -305,96 +440,103 @@ export const ProjectCaseStudyView: React.FC<ProjectCaseStudyViewProps> = ({
                   </div>
                 </div>
               ) : (
-                <>
+                <div
+                  onMouseEnter={() => setIsHoveringMedia(true)}
+                  onMouseLeave={() => setIsHoveringMedia(false)}
+                >
                   {/* Main Slide Viewport */}
-                  <div className="relative aspect-[16/10] w-full overflow-hidden rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-subtle)]">
-                    {currentSlide && !failedSlides[slideIdx] ? (
-                      <img
-                        src={encodeURI(currentSlide.src)}
-                        alt={currentSlide.caption}
-                        onError={() =>
-                          setFailedSlides((prev) => ({ ...prev, [slideIdx]: true }))
-                        }
-                        className="h-full w-full object-contain"
-                      />
-                    ) : (
-                      <div className="flex h-full w-full flex-col justify-between p-5 sm:p-6">
-                        <div className="flex items-center justify-between font-mono text-[10px] text-[var(--text-faint)]">
-                          <span>SCREENSHOT SLOT // {currentSlide?.src}</span>
-                          <span className="text-[var(--accent-primary)]">
-                            SLIDE {formattedIndex}
-                          </span>
-                        </div>
+                  <div className="relative">
+                    <ProjectMedia
+                      src={currentSlide && !failedSlides[slideIdx] ? currentSlide.src : undefined}
+                      alt={currentSlide?.caption || project.shortTitle}
+                      focalPoint={currentSlide?.focalPoint}
+                      inset={currentSlide?.inset}
+                      videoSrc={currentSlide?.videoSrc}
+                      posterSrc={currentSlide?.posterSrc}
+                      showFrameBar={false}
+                      fallbackTitle={`${project.shortTitle} · ${currentSlide?.viewLabel ?? ''}`}
+                    />
 
-                        <div className="my-auto rounded-xl border border-dashed border-[var(--border-strong)] bg-[var(--bg-surface)] p-5 text-center">
-                          <div className="font-mono text-xs font-semibold text-[var(--accent-primary)]">
-                            {currentSlide?.viewLabel}
-                          </div>
-                          <div className="mt-2 font-display text-lg font-bold text-[var(--text-primary)]">
-                            {project.shortTitle}
-                          </div>
-                          <p className="mx-auto mt-1.5 max-w-md text-xs leading-relaxed text-[var(--text-muted)]">
-                            {currentSlide?.caption}
-                          </p>
-                        </div>
+                    {totalSlides > 1 && (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => setSlideIdx((i) => (i - 1 + totalSlides) % totalSlides)}
+                          aria-label="Previous screenshot"
+                          className="absolute top-1/2 left-3 inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)]/90 text-[var(--text-primary)] shadow-md backdrop-blur-xs transition-colors hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)]"
+                        >
+                          <ChevronLeft className="h-4 w-4" />
+                        </button>
 
-                        <div className="flex items-center justify-between font-mono text-[10px] text-[var(--text-muted)]">
-                          <span>
-                            {project.demoVideo
-                              ? 'Switch to Demo Video tab above to watch walkthrough'
-                              : 'Drop PNG into public/screenshots/ to display live image'}
-                          </span>
-                          <span className="text-[var(--accent-secondary)]">ARCHITECTURAL VIEW</span>
-                        </div>
-                      </div>
+                        <button
+                          type="button"
+                          onClick={() => setSlideIdx((i) => (i + 1) % totalSlides)}
+                          aria-label="Next screenshot"
+                          className="absolute top-1/2 right-3 inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)]/90 text-[var(--text-primary)] shadow-md backdrop-blur-xs transition-colors hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)]"
+                        >
+                          <ChevronRight className="h-4 w-4" />
+                        </button>
+                      </>
                     )}
-
-                    {/* Prev / Next Arrows */}
-                    <button
-                      type="button"
-                      onClick={() => setSlideIdx((i) => (i - 1 + totalSlides) % totalSlides)}
-                      aria-label="Previous screenshot"
-                      className="absolute top-1/2 left-3 inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)]/90 text-[var(--text-primary)] shadow-md backdrop-blur-xs transition-colors hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)]"
-                    >
-                      <ChevronLeft className="h-4 w-4" />
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => setSlideIdx((i) => (i + 1) % totalSlides)}
-                      aria-label="Next screenshot"
-                      className="absolute top-1/2 right-3 inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)]/90 text-[var(--text-primary)] shadow-md backdrop-blur-xs transition-colors hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)]"
-                    >
-                      <ChevronRight className="h-4 w-4" />
-                    </button>
                   </div>
 
-                  {/* Caption + Slide Indicators */}
-                  <p className="mt-3 text-xs text-[var(--text-muted)]">{currentSlide?.caption}</p>
+                  {/* Active Slide Info + Visual Thumbnail Strip */}
+                  <div className="mt-3 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-3.5 py-2.5">
+                    <div className="font-mono text-[11px] font-semibold text-[var(--accent-primary)]">
+                      {currentSlide?.viewLabel}
+                    </div>
+                    <p className="mt-0.5 text-xs leading-relaxed text-[var(--text-muted)]">
+                      {currentSlide?.caption}
+                    </p>
+                  </div>
 
-                  <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
+                  <div className="mt-3 grid grid-cols-4 gap-2 sm:grid-cols-5">
                     {slides.map((slide, idx) => {
                       const active = idx === slideIdx;
+                      const thumbFailed = Boolean(failedSlides[idx]);
                       return (
                         <button
                           key={slide.src}
                           type="button"
                           onClick={() => setSlideIdx(idx)}
-                          className={`rounded-lg border px-2 py-1.5 text-left font-mono text-[10px] transition-all ${
+                          title={slide.viewLabel}
+                          aria-label={`View ${slide.viewLabel}`}
+                          aria-pressed={active}
+                          className={`group relative aspect-[16/10] overflow-hidden rounded-lg border bg-[var(--bg-subtle)] transition-all ${
                             active
-                              ? 'border-[var(--accent-primary)] bg-[var(--accent-primary-soft)] font-semibold text-[var(--accent-primary)]'
-                              : 'border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+                              ? 'border-[var(--accent-primary)] ring-2 ring-[var(--accent-primary)]/30'
+                              : 'border-[var(--border-hairline)] opacity-75 hover:opacity-100'
                           }`}
                         >
-                          <div className="truncate">
-                            {String(idx + 1).padStart(2, '0')} •{' '}
-                            {slide.viewLabel.replace(/^0\d\s*\/\/\s*/, '')}
-                          </div>
+                          {!thumbFailed ? (
+                            <img
+                              src={encodeURI(slide.src)}
+                              alt={slide.viewLabel}
+                              loading="lazy"
+                              onError={() =>
+                                setFailedSlides((prev) => ({ ...prev, [idx]: true }))
+                              }
+                              className="h-full w-full object-cover object-top"
+                            />
+                          ) : (
+                            <span className="flex h-full w-full items-center justify-center font-mono text-[10px] text-[var(--text-muted)]">
+                              {String(idx + 1).padStart(2, '0')}
+                            </span>
+                          )}
+                          <span
+                            className={`absolute right-1 bottom-1 rounded px-1 py-0.5 font-mono text-[9px] font-bold ${
+                              active
+                                ? 'bg-[var(--accent-primary)] text-white dark:text-[#090D16]'
+                                : 'bg-slate-950/70 text-white'
+                            }`}
+                          >
+                            {String(idx + 1).padStart(2, '0')}
+                          </span>
                         </button>
                       );
                     })}
                   </div>
-                </>
+                </div>
               )}
 
               {/* SINGLE Conditional Primary CTA Directly Below the Slideshow */}
@@ -411,6 +553,20 @@ export const ProjectCaseStudyView: React.FC<ProjectCaseStudyViewProps> = ({
                 </a>
               </div>
             </div>
+
+            {/* Interactive Per-Project Visual Lab */}
+            <ErrorBoundary
+              key={project.id}
+              title="Interactive Lab Standby"
+              fallback={
+                <div className="editorial-card rounded-2xl p-6 font-mono text-xs text-[var(--text-muted)]">
+                  Interactive simulator fallback active — architecture and screenshots remain
+                  available above.
+                </div>
+              }
+            >
+              <ProjectVisualLab projectId={project.id} theme={theme} />
+            </ErrorBoundary>
           </div>
         </div>
       </main>

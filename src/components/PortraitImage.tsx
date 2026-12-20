@@ -3,11 +3,13 @@ import { PROFILE } from '../data/portfolio';
 
 interface PortraitImageProps {
   className?: string;
+  objectPositionClass?: string;
   alt?: string;
 }
 
 export const PortraitImage: React.FC<PortraitImageProps> = ({
   className = '',
+  objectPositionClass = 'object-top',
   alt = 'Bathakari Vishnu portrait',
 }) => {
   const [candidateIdx, setCandidateIdx] = useState(0);
@@ -23,7 +25,7 @@ export const PortraitImage: React.FC<PortraitImageProps> = ({
           BV
         </span>
         <span className="mt-1 font-mono text-[10px] uppercase tracking-widest text-[var(--accent-primary)]">
-          CSE // 2027
+          CSE · 2027
         </span>
       </div>
     );
@@ -33,8 +35,12 @@ export const PortraitImage: React.FC<PortraitImageProps> = ({
     <img
       src={activeSrc}
       alt={alt}
+      width={960}
+      height={1280}
+      decoding="async"
+      fetchPriority="high"
       onError={() => setCandidateIdx((i) => i + 1)}
-      className={`h-full w-full object-cover object-top ${className}`}
+      className={`h-full w-full object-cover ${objectPositionClass} ${className}`}
     />
   );
 };

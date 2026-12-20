@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { ArrowLeft, FileDown, Menu, X } from 'lucide-react';
 import { PROFILE } from '../data/portfolio';
 import { ThemeMode } from '../hooks/useTheme';
@@ -25,6 +25,17 @@ export const Navbar: React.FC<NavbarProps> = ({
   onBackToCover,
 }) => {
   const [mobileOpen, setMobileOpen] = useState(false);
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setMobileOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [mobileOpen]);
 
   return (
     <header className="sticky top-0 z-40 border-b border-[var(--border-hairline)] bg-[var(--bg-nav)] backdrop-blur-md">
@@ -127,6 +138,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               href={PROFILE.resumePdfUrl}
               target="_blank"
               rel="noopener noreferrer"
+              onClick={() => setMobileOpen(false)}
               className="inline-flex items-center gap-2 rounded-lg bg-[var(--accent-primary)] px-3.5 py-2 font-mono text-xs font-semibold text-white dark:text-[#090D16]"
             >
               <FileDown className="h-3.5 w-3.5" />

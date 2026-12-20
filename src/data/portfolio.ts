@@ -19,6 +19,7 @@ export interface ProfileConfig {
   email: string;
   phone: string;
   phoneHref: string;
+  web3formsAccessKey: string;
   portraitCandidates: string[];
   resumePdfUrl: string;
   links: {
@@ -26,12 +27,7 @@ export interface ProfileConfig {
     linkedin: string;
     codechef: string;
     codechefBadge: string;
-    coursera: string;
   };
-  telemetryChips: Array<{
-    label: string;
-    tone: 'primary' | 'secondary' | 'tertiary' | 'neutral';
-  }>;
 }
 
 export interface DataFlowNode {
@@ -40,10 +36,21 @@ export interface DataFlowNode {
   accent: 'primary' | 'secondary' | 'tertiary';
 }
 
+export interface CropInset {
+  top?: number;
+  right?: number;
+  bottom?: number;
+  left?: number;
+}
+
 export interface ProjectScreenshot {
   src: string;
   caption: string;
   viewLabel: string;
+  focalPoint?: string;
+  inset?: CropInset;
+  videoSrc?: string;
+  posterSrc?: string;
 }
 
 export interface ProjectItem {
@@ -53,12 +60,19 @@ export interface ProjectItem {
   shortTitle: string;
   domainBadge: string;
   featured: boolean;
+  previewScreenshotIndex?: number;
+  hoverVideo?: {
+    src: string;
+    type?: 'video/webm' | 'video/mp4';
+    poster: string;
+  };
   lenses: Exclude<RoleLens, 'All Systems'>[];
   badges: Array<{
     label: string;
     tone: 'primary' | 'secondary' | 'tertiary';
   }>;
   valueProp: string;
+  hookLine: string;
   problemStatement: string;
   summary: string;
   stack: string[];
@@ -82,15 +96,6 @@ export interface ProjectItem {
   }>;
 }
 
-export interface ArchitectureLayer {
-  code: string;
-  title: string;
-  subtitle: string;
-  lenses: Exclude<RoleLens, 'All Systems'>[];
-  accent: 'primary' | 'secondary' | 'tertiary';
-  items: string[];
-}
-
 export interface ExperienceItem {
   id: string;
   role: string;
@@ -98,12 +103,15 @@ export interface ExperienceItem {
   period: string;
   location: string;
   type: string;
+  featured?: boolean;
   summary: string;
+  timelineHighlights?: string[];
   highlights: string[];
   stack: string[];
-  certificatePath: string;
-  certificateTitle: string;
-  certificateBadge: string;
+  linkedProjectIds?: string[];
+  certificatePath?: string;
+  certificateTitle?: string;
+  certificateBadge?: string;
 }
 
 export interface LeadershipItem {
@@ -122,11 +130,13 @@ export interface CertificateItem {
   scoreOrMeta: string;
   imagePath: string;
   category:
-    | 'Academic & NPTEL'
-    | 'Hackathon & Leadership'
-    | 'Internship & Cloud'
-    | 'Industry & Coding';
+  | 'Academic & NPTEL'
+  | 'Hackathon & Leadership'
+  | 'Internship & Cloud'
+  | 'Industry & Coding';
   description: string;
+  comingSoon?: boolean;
+  highlight?: boolean;
 }
 
 /**
@@ -136,53 +146,324 @@ export interface CertificateItem {
  * and certificate image paths below.
  */
 export const PROFILE: ProfileConfig = {
-  monogram: 'BV // SYS.27',
-  navMonogram: 'BV // 27',
+  monogram: 'BV · SYS.27',
+  navMonogram: 'BV · 27',
   name: 'Bathakari Vishnu',
   shortName: 'B. Vishnu',
   headline:
     'Building intelligent full-stack systems, cloud pipelines, and interactive simulations.',
   subtitle:
     'AI-Enabled Full-Stack & Cloud Software Engineer crafting resilient APIs, AWS event-driven architectures, and real-time AI/quantum interfaces.',
-  rolePositioning: "B.Tech CSE '27 | AI-Enabled Full-Stack & Cloud Software Engineer",
-  statusPill: 'OPEN TO SDE & APPLIED AI ROLES // CLASS OF 2027',
-  coordinates: '17.6868° N, 83.2185° E // VISAKHAPATNAM',
+  rolePositioning: "B.Tech CSE '27 • AI-Enabled Full-Stack & Cloud Software Engineer",
+  statusPill: 'Open to SDE & Applied AI Roles • Class of 2027',
+  coordinates: 'Visakhapatnam, Andhra Pradesh, India',
   cohortTag: 'CLASS OF 2027 • GVPCDPGC',
   location: 'Visakhapatnam, Andhra Pradesh, India',
   coverBio:
     "Final-year Computer Science undergraduate (CGPA 8.3) engineering resilient full-stack applications, AWS event-driven cloud pipelines, and applied AI & quantum simulation tools. National Hackathon 2nd Prize winner, Google Student Ambassador '26, and 500+ DSA problem solver.",
+  /** Single source of truth for direct contact email across footer, mailto & Web3Forms UI */
   email: 'bv793123@gmail.com',
   phone: '+91 9848279925',
   phoneHref: 'tel:+919848279925',
+  /**
+   * Free Web3Forms access key bound to PROFILE.email (get yours at https://web3forms.com).
+   * Paste directly here or set VITE_WEB3FORMS_ACCESS_KEY in .env.
+   */
+  web3formsAccessKey:
+    (import.meta as ImportMeta & { env?: Record<string, string | undefined> }).env
+      ?.VITE_WEB3FORMS_ACCESS_KEY || 'de04f637-ca1a-43ab-aa58-b721d6146b74',
   portraitCandidates: [
-    '/images/vishnu-portrait.jpg.png',
     '/images/vishnu-portrait.jpg',
     '/images/vishnu-portrait.png',
     '/images/vishnu-portrait.jpeg',
   ],
-  resumePdfUrl: '/Vishnu_resume.pdf',
+  resumePdfUrl: '/Bathakari%20Vishnu%20resume.pdf',
   links: {
     github: 'https://github.com/Vishnu0721',
     linkedin: 'https://www.linkedin.com/in/bathakari-vishnu-725684294/',
-    codechef: 'https://www.codechef.com',
+    codechef: 'https://www.codechef.com/users/vishnu_3307',
     codechefBadge: '500+ Problems Solved',
-    coursera: '#certifications',
   },
-  telemetryChips: [
-    { label: 'GVPCDPGC • B.Tech CSE (8.3 CGPA)', tone: 'primary' },
-    { label: 'AQVH National Hackathon • 2nd Prize', tone: 'tertiary' },
-    { label: "Google Student Ambassador '26", tone: 'secondary' },
-    { label: '500+ CodeChef DSA Solved', tone: 'neutral' },
-  ],
 };
 
-export const ROLE_LENSES: RoleLens[] = [
-  'All Systems',
-  'Full-Stack & Cloud',
-  'Applied AI & Simulation',
-];
-
 export const PROJECTS: ProjectItem[] = [
+  {
+    id: 'phantomguard',
+    slug: 'phantomguard',
+    title: 'PhantomGuard — Retail Phantom Stock-Out Detection System',
+    shortTitle: 'PhantomGuard',
+    domainBadge: 'Applied ML & Retail Ops',
+    featured: false,
+    lenses: ['Applied AI & Simulation', 'Full-Stack & Cloud'],
+    badges: [
+      { label: 'Top 40 National Hackathon', tone: 'secondary' },
+      { label: '79% Accuracy & Precision', tone: 'tertiary' },
+    ],
+    valueProp:
+      'Hybrid anomaly & LightGBM forecasting engine eliminating silent retail shelf stock-outs.',
+    hookLine:
+      'Your inventory DB says 14 left. The shelf is empty. Flags silent retail stock-outs at 79% precision.',
+    problemStatement:
+      'Retailers often believe an item is in stock when it is actually missing from the shelf, which quietly loses sales and prevents automated reorder triggers.',
+    summary:
+      'Hybrid anomaly detector and LightGBM demand-forecasting engine trained on injected faults and real positive cases, powering a 6-page Streamlit dashboard with role-based access, SLA case tracking, and an ROI savings calculator.',
+    stack: ['Python', 'LightGBM', 'Streamlit', 'Scikit-Learn'],
+    githubUrl: 'https://github.com/Vishnu0721/PhantomGuard',
+    liveUrl: '',
+    demoVideo: {
+      label: 'Concept Explanation Video',
+      driveUrl:
+        'https://drive.google.com/file/d/1RISzPQU2SBr_nEO9TkVGN1JHENePSzYB/view?usp=sharing',
+      embedUrl: 'https://drive.google.com/file/d/1RISzPQU2SBr_nEO9TkVGN1JHENePSzYB/preview',
+    },
+    screenshots: [
+      {
+        src: '/screenshots/PhantomGuard/Screenshot 2026-12-15 110329.png',
+        caption: 'PhantomGuard operational overview & role-based landing console',
+        viewLabel: '01 · Platform Overview',
+        focalPoint: 'left top',
+        inset: { top: 5.5, right: 2, bottom: 2, left: 0 },
+      },
+      {
+        src: '/screenshots/PhantomGuard/Screenshot 2026-12-15 111532.png',
+        caption: 'Executive SLA triage queue & phantom stock-out risk detection',
+        viewLabel: '02 · SLA Triage Console',
+        focalPoint: 'left top',
+        inset: { top: 5.5, right: 2, bottom: 5, left: 0 },
+      },
+      {
+        src: '/screenshots/PhantomGuard/Screenshot 2026-12-15 111746.png',
+        caption: 'LightGBM demand-vs-POS divergence & anomaly scoring view',
+        viewLabel: '03 · Demand Divergence Core',
+        focalPoint: 'center top',
+        inset: { top: 5.5, right: 2, bottom: 5, left: 0 },
+      },
+      {
+        src: '/screenshots/PhantomGuard/Screenshot 2026-12-15 111807.png',
+        caption: 'Store-level inventory health & injected fault evaluation',
+        viewLabel: '04 · Store Inventory Health',
+        focalPoint: 'center top',
+        inset: { top: 5.5, right: 2, bottom: 5, left: 0 },
+      },
+      {
+        src: '/screenshots/PhantomGuard/Screenshot 2026-12-15 111819.png',
+        caption: 'SKU risk prioritization & threshold alert breakdown',
+        viewLabel: '05 · SKU Risk Breakdown',
+        focalPoint: 'center top',
+        inset: { top: 5.5, right: 2, bottom: 5, left: 0 },
+      },
+      {
+        src: '/screenshots/PhantomGuard/Screenshot 2026-12-15 111835.png',
+        caption: 'Case lifecycle tracking & store manager audit assignment',
+        viewLabel: '06 · Case Audit Tracker',
+        focalPoint: 'center top',
+        inset: { top: 5.5, right: 2, bottom: 5, left: 0 },
+      },
+      {
+        src: '/screenshots/PhantomGuard/Screenshot 2026-12-15 111849.png',
+        caption: 'Model precision/accuracy telemetry & diagnostic metrics',
+        viewLabel: '07 · Model Diagnostics',
+        focalPoint: 'center top',
+        inset: { top: 5.5, right: 2, bottom: 5, left: 0 },
+      },
+      {
+        src: '/screenshots/PhantomGuard/Screenshot 2026-12-15 111901.png',
+        caption: 'Interactive annual ROI & shrinkage recovery savings calculator',
+        viewLabel: '08 · ROI Savings Calculator',
+        focalPoint: 'center top',
+        inset: { top: 5.5, right: 2, bottom: 5, left: 0 },
+      },
+    ],
+    architectureDiagram: [
+      {
+        stage: 'POS & Inventory Stream',
+        detail: 'Ingests SKU velocity, on-hand counts & fault injections',
+        accent: 'primary',
+      },
+      {
+        stage: 'LightGBM + Anomaly Core',
+        detail: 'Detects divergence between expected demand & zero sales',
+        accent: 'tertiary',
+      },
+      {
+        stage: 'SLA Triage Engine',
+        detail: 'Assigns priority scores & role-scoped store actions',
+        accent: 'secondary',
+      },
+      {
+        stage: '6-Page Ops Console',
+        detail: 'RBAC views, case tracker & interactive ROI calculator',
+        accent: 'primary',
+      },
+    ],
+    engineeringBreakdown: [
+      'Predicted expected SKU sales with a LightGBM model trained on historical store velocity and compared against live POS sales to flag missing shelf inventory.',
+      'Added a second anomaly-detection layer trained on known fault patterns alongside the forecasting model to catch both obvious and subtle phantom stock-outs (79% accuracy & precision).',
+      'Built an operational Streamlit dashboard where store staff investigate flagged items, resolve SLA cases, and track ROI; led the team to place Top 40 in a national hackathon.',
+    ],
+    telemetryMetrics: [
+      { label: 'Precision / Acc', value: '79% Verified' },
+      { label: 'Recognition', value: 'Top 40 Hackathon' },
+      { label: 'Core Model', value: 'LightGBM + Anomaly' },
+    ],
+  },
+  {
+    id: 'wiot',
+    slug: 'wiot',
+    title: 'wIoT — Centralized IoT Device Monitoring & Remote Management',
+    shortTitle: 'wIoT Fleet Control',
+    domainBadge: 'Real-Time Systems & Sockets',
+    featured: true,
+    lenses: ['Full-Stack & Cloud'],
+    badges: [
+      { label: 'Live Portal', tone: 'secondary' },
+      { label: 'CEP Alert Engine', tone: 'primary' },
+    ],
+    valueProp:
+      'Bidirectional WebSocket fleet console with Complex Event Processing and remote OS dispatch.',
+    hookLine:
+      'Monitor an entire edge fleet on one screen—filters single CPU spikes and dispatches remote restarts over Socket.IO.',
+    problemStatement:
+      'Distributed edge devices require deterministic telemetry ingestion and instant remote remediation without manual screen-by-screen checks or noisy false-alarm spikes.',
+    summary:
+      'Multi-service edge fleet monitoring platform featuring Complex Event Processing (CEP) threshold alerts and webhook-driven remote OS commands (Restart, OTA Update, RDP) over persistent bidirectional sockets.',
+    stack: ['React', 'FastAPI', 'Socket.IO', 'Webhooks'],
+    githubUrl: 'https://github.com/Vishnu0721/WIOT',
+    liveUrl: 'https://my.wiot.app/',
+    screenshots: [
+      {
+        src: '/screenshots/wiot/Screenshot 2026-12-15 114530.png',
+        caption: 'wIoT centralized edge device fleet dashboard & live telemetry status',
+        viewLabel: '01 · Edge Fleet NOC',
+        focalPoint: 'center top',
+        inset: { top: 8.5, right: 2.5, bottom: 5, left: 0 },
+      },
+      {
+        src: '/screenshots/wiot/Screenshot 2026-12-15 114544.png',
+        caption: 'CEP threshold alert rules & remote OS webhook dispatch controls',
+        viewLabel: '02 · Alerts & Remote Dispatch',
+        focalPoint: 'center top',
+        inset: { top: 8.5, right: 2.5, bottom: 5, left: 0 },
+      },
+    ],
+    architectureDiagram: [
+      {
+        stage: 'Edge Telemetry Agents',
+        detail: 'Streams CPU, thermal & heartbeat frames via Socket.IO',
+        accent: 'primary',
+      },
+      {
+        stage: 'CEP Threshold Engine',
+        detail: 'Evaluates sliding-window anomalies & raises live alerts',
+        accent: 'tertiary',
+      },
+      {
+        stage: 'Webhook Command Bus',
+        detail: 'Dispatches signed Restart, OTA Update & RDP actions',
+        accent: 'secondary',
+      },
+      {
+        stage: 'React Fleet NOC',
+        detail: 'Live device topology, command logs & ACK state',
+        accent: 'primary',
+      },
+    ],
+    engineeringBreakdown: [
+      'Built a centralized React fleet dashboard with persistent Socket.IO updates that refresh automatically on device state changes without manual polling.',
+      'Implemented Complex Event Processing (CEP) alerts that trigger only when anomalies like high CPU usage persist across multiple checks, eliminating false alarms from single spikes.',
+      'Enabled administrators to dispatch signed remote OS actions (Restart, OTA Update, RDP) directly from the console via webhook command buses.',
+    ],
+    telemetryMetrics: [
+      { label: 'Transport', value: 'Persistent Socket.IO' },
+      { label: 'Remote Ops', value: 'Restart / OTA / RDP' },
+      { label: 'Alerting', value: 'CEP Rule Engine' },
+    ],
+  },
+  {
+    id: 'performancescale',
+    slug: 'performancescale',
+    title: 'PerformanceScale — Smart Biometric Shoe Recommendation Kiosk',
+    shortTitle: 'PerformanceScale',
+    domainBadge: 'Hardware IoT & AR Vision',
+    featured: false,
+    lenses: ['Applied AI & Simulation'],
+    badges: [
+      { label: 'AAVISHKAR / Infosys', tone: 'tertiary' },
+      { label: 'Hardware + MediaPipe AR', tone: 'secondary' },
+    ],
+    valueProp:
+      'Arduino biometric kiosk fused with Flask recommendation scoring & MediaPipe AR try-on.',
+    hookLine:
+      'Captures height, weight & BMI via Arduino sensors, ranks footwear in Flask, and overlays live MediaPipe AR try-on.',
+    problemStatement:
+      'In-store footwear shoppers frequently guess sizing and sole support without biometric or injury context, leading to discomfort and high retail return rates.',
+    summary:
+      'Physical biometric kiosk capturing height, weight, and BMI via Arduino sensors, computing footwear matches through a Flask ranking engine, and rendering real-time AR virtual try-on via MediaPipe.',
+    stack: ['Arduino', 'Python Flask', 'MediaPipe', 'JavaScript'],
+    githubUrl: 'https://github.com/Vishnu0721/Performance_Scale',
+    liveUrl: '',
+    demoVideo: {
+      label: 'PerformanceScale Demo Video',
+      driveUrl:
+        'https://drive.google.com/file/d/1aoCqj6swHI1GLyQ2q1NVbg3SmuEWNl6R/view?usp=sharing',
+      embedUrl: 'https://drive.google.com/file/d/1aoCqj6swHI1GLyQ2q1NVbg3SmuEWNl6R/preview',
+    },
+    screenshots: [
+      {
+        src: '/screenshots/Performance_Scale/Screenshot 2026-12-14 141144.png',
+        caption: 'Biometric kiosk interface capturing height, weight & BMI telemetry',
+        viewLabel: '01 · Biometric Sensor Capture',
+        focalPoint: 'center top',
+        inset: { top: 4.5, right: 2.5, bottom: 1, left: 0 },
+      },
+      {
+        src: '/screenshots/Performance_Scale/Screenshot 2026-12-14 141158.png',
+        caption: 'Flask ranking matrix matching biomechanics to footwear specs',
+        viewLabel: '02 · Flask Ranking Engine',
+        focalPoint: 'center top',
+        inset: { top: 4.5, right: 2.5, bottom: 1, left: 0 },
+      },
+      {
+        src: '/screenshots/Performance_Scale/Screenshot 2026-12-14 141220.png',
+        caption: 'MediaPipe real-time AR virtual shoe try-on mirror',
+        viewLabel: '03 · MediaPipe AR Overlay',
+        focalPoint: 'center center',
+        inset: { top: 4.5, right: 2.5, bottom: 1, left: 0 },
+      },
+    ],
+    architectureDiagram: [
+      {
+        stage: 'Arduino Sensor Array',
+        detail: 'Captures height, weight & derived BMI over serial bridge',
+        accent: 'primary',
+      },
+      {
+        stage: 'Flask Ranking Engine',
+        detail: 'Matches biometric profile against footwear fit matrix',
+        accent: 'tertiary',
+      },
+      {
+        stage: 'MediaPipe Pose/Foot AR',
+        detail: 'Tracks live keypoint anchors for virtual shoe overlay',
+        accent: 'secondary',
+      },
+      {
+        stage: 'Kiosk Web Display',
+        detail: 'Interactive fit breakdown & real-time AR mirror',
+        accent: 'primary',
+      },
+    ],
+    engineeringBreakdown: [
+      'Built an Arduino-powered biometric kiosk that automatically measures height and weight and calculates BMI.',
+      'Created a Python Flask recommendation engine factoring in body measurements, sport played, and personal injury history.',
+      'Integrated MediaPipe camera-based virtual try-on so shoppers preview shoes on their feet in real time; delivered for AAVISHKAR (in partnership with Infosys).',
+    ],
+    telemetryMetrics: [
+      { label: 'Showcase', value: 'AAVISHKAR / Infosys' },
+      { label: 'Sensors', value: 'Arduino Height + Weight' },
+      { label: 'Vision', value: 'MediaPipe AR Overlay' },
+    ],
+  },
   {
     id: 'quantumviz',
     slug: 'quantumviz',
@@ -197,13 +478,15 @@ export const PROJECTS: ProjectItem[] = [
     ],
     valueProp:
       'Real-time OpenQASM circuit parser & partial-trace 3D Bloch sphere simulator.',
+    hookLine:
+      'Parse OpenQASM circuits into 3D Bloch spheres and watch entangled states and hardware noise evolve live.',
     problemStatement:
-      'Multi-qubit entanglement and noise effects are notoriously opaque in static textbook diagrams. Students and quantum engineers need an interactive way to inspect reduced single-qubit states and gate-by-gate fidelity loss in real time.',
+      'Multi-qubit entanglement and hardware noise effects are opaque in static diagrams. Students and engineers need an interactive way to inspect reduced qubit states and gate-by-gate fidelity loss.',
     summary:
       'Quantum circuit visualizer parsing OpenQASM into 3D Bloch spheres via partial-trace statevector simulation, paired with a FastAPI + Qiskit live API streaming gate-by-gate animations with noise and fidelity analysis.',
     stack: ['React', 'Three.js', 'Qiskit', 'FastAPI', 'Plotly.js', 'NumPy'],
-    githubUrl: 'https://github.com/Vishnu0721',
-    liveUrl: '', // Add deployed URL here to render "Launch Live App ↗"
+    githubUrl: 'https://github.com/Vishnu0721/QuantumViz',
+    liveUrl: '',
     demoVideo: {
       label: 'QuantumViz Demo Video',
       driveUrl:
@@ -214,12 +497,16 @@ export const PROJECTS: ProjectItem[] = [
       {
         src: '/screenshots/QuantumViz/Screenshot 2026-12-15 105553.png',
         caption: 'Multi-qubit 3D Bloch sphere canvas with live gate rotation & circuit controls',
-        viewLabel: '01 // 3D Bloch Viewport',
+        viewLabel: '01 · 3D Bloch Viewport',
+        focalPoint: 'center top',
+        inset: { top: 4.5, right: 0, bottom: 5.5, left: 0 },
       },
       {
         src: '/screenshots/QuantumViz/Screenshot 2026-12-15 105641.png',
         caption: 'OpenQASM parser, partial-trace statevector & fidelity analysis',
-        viewLabel: '02 // Circuit & Fidelity View',
+        viewLabel: '02 · Circuit & Fidelity View',
+        focalPoint: 'center top',
+        inset: { top: 4.5, right: 0, bottom: 5.5, left: 0 },
       },
     ],
     architectureDiagram: [
@@ -246,8 +533,8 @@ export const PROJECTS: ProjectItem[] = [
     ],
     engineeringBreakdown: [
       'Built partial-trace density matrix reduction in NumPy/Qiskit so entangled multi-qubit circuits render per-qubit reduced Bloch vectors accurately.',
-      'Designed gate-by-gate frame interpolation allowing learners and researchers to scrub through Hadamard, CNOT, Pauli, and phase rotations.',
-      'Added depolarization/noise simulation tabs comparing ideal vs. noisy state fidelity with Plotly diagnostic charts.',
+      'Designed gate-by-gate live playback allowing users to step through Hadamard, CNOT, Pauli, and phase rotations as the program executes.',
+      'Added depolarization/noise simulation comparing ideal vs. noisy circuit reliability with Plotly diagnostic charts; won 2nd Prize at AQVH National Hackathon.',
     ],
     telemetryMetrics: [
       { label: 'Recognition', value: 'AQVH 2nd Prize' },
@@ -262,15 +549,18 @@ export const PROJECTS: ProjectItem[] = [
     shortTitle: 'Satellite Disaster AI',
     domainBadge: 'AWS Serverless & Vision AI',
     featured: true,
+    previewScreenshotIndex: 4,
     lenses: ['Applied AI & Simulation', 'Full-Stack & Cloud'],
     badges: [
-      { label: '80–90% Classification Accuracy', tone: 'secondary' },
+      { label: 'CLIP + MobileNetV2 Ensemble', tone: 'secondary' },
       { label: 'AWS Event-Driven', tone: 'primary' },
     ],
     valueProp:
       'Event-driven AWS geospatial pipeline classifying Flood, Fire, and Cyclone imagery.',
+    hookLine:
+      'Drop a satellite tile into S3; CLIP + MobileNetV2 classifies Flood, Fire, or Cyclone and triggers an SNS map alert.',
     problemStatement:
-      'Emergency response teams face critical delays when raw satellite imagery requires manual triage. An automated, cloud-native ingestion pipeline is essential to classify disaster signatures and dispatch geo-located alerts within seconds.',
+      'After a natural disaster, manual satellite image triage introduces critical delays. An automated cloud pipeline is needed to classify disaster signatures and dispatch geo-located alerts immediately.',
     summary:
       'Full-stack geospatial pipeline classifying satellite imagery into Flood, Fire, Cyclone, or Normal via a PyTorch CLIP + MobileNetV2 ensemble, triggering real-time map alerts through AWS S3, DynamoDB, SNS, and Lambda.',
     stack: [
@@ -281,53 +571,72 @@ export const PROJECTS: ProjectItem[] = [
       'MobileNetV2',
       'AWS (S3, DynamoDB, SNS, Lambda)',
     ],
-    githubUrl: 'https://github.com/Vishnu0721',
+    githubUrl:
+      'https://github.com/podruvenkatadevi/Satellite-based-disaster-monitoring-and-alert-system',
     liveUrl: '',
     screenshots: [
       {
-        src: '/screenshots/Satellite Based Disaster Monitoring/WPS Photo(1).png',
-        caption: 'Satellite disaster monitoring platform overview & alert console',
-        viewLabel: '01 // Command Overview',
+        src: '/screenshots/Satellite Based Disaster Monitoring/page 1.png',
+        caption: 'Role-authenticated Disaster Monitoring System portal sign-in',
+        viewLabel: '01 · Portal Sign-In',
+        focalPoint: 'center center',
+        inset: { top: 8.5, right: 0, bottom: 5, left: 0 },
       },
       {
-        src: '/screenshots/Satellite Based Disaster Monitoring/WPS Photo(2).png',
-        caption: 'Geospatial disaster detection & regional map telemetry',
-        viewLabel: '02 // Geospatial Map',
+        src: '/screenshots/Satellite Based Disaster Monitoring/page 2.png',
+        caption: 'Disaster detection dashboard with severity breakdown & recent detections',
+        viewLabel: '02 · Operations Dashboard',
+        focalPoint: 'left top',
+        inset: { top: 8.5, right: 0, bottom: 5, left: 0 },
       },
       {
-        src: '/screenshots/Satellite Based Disaster Monitoring/WPS Photo(3).png',
-        caption: 'PyTorch CLIP + MobileNetV2 ensemble disaster classification output',
-        viewLabel: '03 // Model Inference',
+        src: '/screenshots/Satellite Based Disaster Monitoring/page 3.png',
+        caption: 'Satellite tile upload & live AWS inference analysis workspace',
+        viewLabel: '03 · Tile Upload & Analysis',
+        focalPoint: 'center top',
+        inset: { top: 8.5, right: 0, bottom: 5, left: 0 },
       },
       {
-        src: '/screenshots/Satellite Based Disaster Monitoring/WPS Photo(4).png',
-        caption: 'Flood, Wildfire, Cyclone, and Normal confidence breakdown',
-        viewLabel: '04 // Confidence Matrix',
+        src: '/screenshots/Satellite Based Disaster Monitoring/page 4.png',
+        caption: 'Multi-class confidence scoring & automated AWS S3 ingestion',
+        viewLabel: '04 · Ensemble Confidence',
+        focalPoint: 'center top',
+        inset: { top: 8.5, right: 0, bottom: 5, left: 0 },
       },
       {
-        src: '/screenshots/Satellite Based Disaster Monitoring/WPS Photo(5).png',
-        caption: 'AWS S3 upload & Lambda serverless inference pipeline workflow',
-        viewLabel: '05 // AWS Lambda Flow',
+        src: '/screenshots/Satellite Based Disaster Monitoring/page 5.png',
+        caption: 'PyTorch CLIP + MobileNetV2 Cyclone classification (96% confidence) & SNS dispatch',
+        viewLabel: '05 · Classification & SNS Alert',
+        focalPoint: 'center top',
+        inset: { top: 8.5, right: 0, bottom: 5, left: 0 },
       },
       {
-        src: '/screenshots/Satellite Based Disaster Monitoring/WPS Photo(6).png',
-        caption: 'DynamoDB event logging & historical alert audit table',
-        viewLabel: '06 // DynamoDB Audit',
+        src: '/screenshots/Satellite Based Disaster Monitoring/page 6.png',
+        caption: 'Interactive disaster incident map across India (Flood, Fire, Cyclone)',
+        viewLabel: '06 · Live Disaster Map',
+        focalPoint: 'center center',
+        inset: { top: 8.5, right: 0, bottom: 5, left: 0 },
       },
       {
-        src: '/screenshots/Satellite Based Disaster Monitoring/WPS Photo(7).png',
-        caption: 'Amazon SNS real-time alert dispatch & notification pipeline',
-        viewLabel: '07 // SNS Dispatch',
+        src: '/screenshots/Satellite Based Disaster Monitoring/page 7.png',
+        caption: 'Historical incident reports table with severity filters & CSV export',
+        viewLabel: '07 · Reports & Export',
+        focalPoint: 'center top',
+        inset: { top: 8.5, right: 0, bottom: 5, left: 0 },
       },
       {
-        src: '/screenshots/Satellite Based Disaster Monitoring/WPS Photo(8).png',
-        caption: 'Multi-region satellite tile analysis & incident tracking',
-        viewLabel: '08 // Incident Tracking',
+        src: '/screenshots/Satellite Based Disaster Monitoring/page 8.png',
+        caption: 'DynamoDB event log & AWS SNS real-time alert verification',
+        viewLabel: '08 · AWS Event Audit',
+        focalPoint: 'center top',
+        inset: { top: 8.5, right: 0, bottom: 5, left: 0 },
       },
       {
-        src: '/screenshots/Satellite Based Disaster Monitoring/WPS Photo(9).png',
-        caption: 'System evaluation metrics & 80–90% classification accuracy summary',
-        viewLabel: '09 // Accuracy Metrics',
+        src: '/screenshots/Satellite Based Disaster Monitoring/page 9.png',
+        caption: 'Classification metrics & model evaluation summary',
+        viewLabel: '09 · Model Metrics',
+        focalPoint: 'center center',
+        inset: { top: 8.5, right: 0, bottom: 5, left: 0 },
       },
     ],
     architectureDiagram: [
@@ -353,180 +662,14 @@ export const PROJECTS: ProjectItem[] = [
       },
     ],
     engineeringBreakdown: [
-      'Combined CLIP zero-shot semantic embeddings with fine-tuned MobileNetV2 spatial features, achieving 80–90% classification accuracy across disaster classes.',
-      'Architected decoupled AWS S3 → Lambda → DynamoDB → SNS event orchestration to process incoming geospatial tiles asynchronously without blocking the UI.',
-      'Built an interactive geospatial alert map with confidence thresholds and audit logs for rapid triage.',
+      'Combined CLIP zero-shot semantic embeddings with fine-tuned MobileNetV2 spatial features to triage satellite imagery across Flood, Fire, Cyclone, and Normal classes.',
+      'Architected decoupled AWS S3 → Lambda → DynamoDB → SNS event orchestration so critical alerts dispatch automatically without manual checks.',
+      'Built an interactive map-based dashboard showing where and when disasters were detected at a glance.',
     ],
     telemetryMetrics: [
-      { label: 'Accuracy', value: '80–90% Classification' },
+      { label: 'Inference', value: 'CLIP + MobileNetV2' },
       { label: 'Classes', value: 'Flood / Fire / Cyclone / Normal' },
       { label: 'Cloud Pattern', value: 'AWS Serverless' },
-    ],
-  },
-  {
-    id: 'phantomguard',
-    slug: 'phantomguard',
-    title: 'PhantomGuard — Retail Phantom Stock-Out Detection System',
-    shortTitle: 'PhantomGuard',
-    domainBadge: 'Applied ML & Retail Ops',
-    featured: false,
-    lenses: ['Applied AI & Simulation', 'Full-Stack & Cloud'],
-    badges: [
-      { label: '79% Accuracy & Precision', tone: 'secondary' },
-      { label: '6-Page Ops Console', tone: 'tertiary' },
-    ],
-    valueProp:
-      'Hybrid anomaly & LightGBM forecasting engine eliminating silent retail shelf stock-outs.',
-    problemStatement:
-      'Retailers lose significant revenue to "phantom stock-outs"—SKUs showing positive inventory in ERP records while physically missing from shelves, preventing automated reorder triggers.',
-    summary:
-      'Hybrid anomaly detector and LightGBM demand-forecasting engine trained on injected faults and real positive cases, powering a 6-page operational dashboard with role-based access, SLA case tracking, and an ROI savings calculator.',
-    stack: ['Python', 'LightGBM', 'Streamlit', 'Scikit-Learn'],
-    githubUrl: 'https://github.com/Vishnu0721',
-    liveUrl: '',
-    demoVideo: {
-      label: 'Concept Explanation Video',
-      driveUrl:
-        'https://drive.google.com/file/d/1RISzPQU2SBr_nEO9TkVGN1JHENePSzYB/view?usp=sharing',
-      embedUrl: 'https://drive.google.com/file/d/1RISzPQU2SBr_nEO9TkVGN1JHENePSzYB/preview',
-    },
-    screenshots: [
-      {
-        src: '/screenshots/PhantomGuard/Screenshot 2026-12-15 110329.png',
-        caption: 'PhantomGuard operational overview & role-based landing console',
-        viewLabel: '01 // Platform Overview',
-      },
-      {
-        src: '/screenshots/PhantomGuard/Screenshot 2026-12-15 111532.png',
-        caption: 'Executive SLA triage queue & phantom stock-out risk detection',
-        viewLabel: '02 // SLA Triage Console',
-      },
-      {
-        src: '/screenshots/PhantomGuard/Screenshot 2026-12-15 111746.png',
-        caption: 'LightGBM demand-vs-POS divergence & anomaly scoring view',
-        viewLabel: '03 // Demand Divergence Core',
-      },
-      {
-        src: '/screenshots/PhantomGuard/Screenshot 2026-12-15 111807.png',
-        caption: 'Store-level inventory health & injected fault evaluation',
-        viewLabel: '04 // Store Inventory Health',
-      },
-      {
-        src: '/screenshots/PhantomGuard/Screenshot 2026-12-15 111819.png',
-        caption: 'SKU risk prioritization & threshold alert breakdown',
-        viewLabel: '05 // SKU Risk Breakdown',
-      },
-      {
-        src: '/screenshots/PhantomGuard/Screenshot 2026-12-15 111835.png',
-        caption: 'Case lifecycle tracking & store manager audit assignment',
-        viewLabel: '06 // Case Audit Tracker',
-      },
-      {
-        src: '/screenshots/PhantomGuard/Screenshot 2026-12-15 111849.png',
-        caption: 'Model precision/accuracy telemetry & diagnostic metrics',
-        viewLabel: '07 // Model Diagnostics',
-      },
-      {
-        src: '/screenshots/PhantomGuard/Screenshot 2026-12-15 111901.png',
-        caption: 'Interactive annual ROI & shrinkage recovery savings calculator',
-        viewLabel: '08 // ROI Savings Calculator',
-      },
-    ],
-    architectureDiagram: [
-      {
-        stage: 'POS & Inventory Stream',
-        detail: 'Ingests SKU velocity, on-hand counts & fault injections',
-        accent: 'primary',
-      },
-      {
-        stage: 'LightGBM + Anomaly Core',
-        detail: 'Detects divergence between expected demand & zero sales',
-        accent: 'tertiary',
-      },
-      {
-        stage: 'SLA Triage Engine',
-        detail: 'Assigns priority scores & role-scoped store actions',
-        accent: 'secondary',
-      },
-      {
-        stage: '6-Page Ops Console',
-        detail: 'RBAC views, case tracker & interactive ROI calculator',
-        accent: 'primary',
-      },
-    ],
-    engineeringBreakdown: [
-      'Generated synthetic phantom-stock fault patterns alongside positive ground-truth cases to overcome severe class imbalance in retail inventory logs.',
-      'Reached 79% accuracy and precision while surfacing actionable SLA queues and store-level revenue-at-risk projections.',
-    ],
-    telemetryMetrics: [
-      { label: 'Precision / Acc', value: '79% Verified' },
-      { label: 'Console Scope', value: '6-Page RBAC App' },
-      { label: 'Core Model', value: 'LightGBM + Anomaly' },
-    ],
-  },
-  {
-    id: 'wiot',
-    slug: 'wiot',
-    title: 'wIoT — Centralized IoT Device Monitoring & Remote Management',
-    shortTitle: 'wIoT Fleet Control',
-    domainBadge: 'Real-Time Systems & Sockets',
-    featured: false,
-    lenses: ['Full-Stack & Cloud'],
-    badges: [
-      { label: 'CEP Alert Engine', tone: 'primary' },
-      { label: 'Bidirectional Sockets', tone: 'secondary' },
-    ],
-    valueProp:
-      'Bidirectional WebSocket fleet console with Complex Event Processing and remote OS dispatch.',
-    problemStatement:
-      'Distributed edge devices require deterministic telemetry ingestion and instant remote remediation without brittle SSH polling or manual on-site interventions.',
-    summary:
-      'Multi-service edge fleet monitoring platform featuring Complex Event Processing (CEP) threshold alerts and webhook-driven remote OS commands (Restart, OTA Update, RDP) over persistent bidirectional sockets.',
-    stack: ['React', 'FastAPI', 'Socket.IO', 'Webhooks'],
-    githubUrl: 'https://github.com/Vishnu0721',
-    liveUrl: 'https://my.wiot.app/',
-    screenshots: [
-      {
-        src: '/screenshots/wiot/Screenshot 2026-12-15 114530.png',
-        caption: 'wIoT centralized edge device fleet dashboard & live telemetry status',
-        viewLabel: '01 // Edge Fleet NOC',
-      },
-      {
-        src: '/screenshots/wiot/Screenshot 2026-12-15 114544.png',
-        caption: 'CEP threshold alert rules & remote OS webhook dispatch controls',
-        viewLabel: '02 // Alerts & Remote Dispatch',
-      },
-    ],
-    architectureDiagram: [
-      {
-        stage: 'Edge Telemetry Agents',
-        detail: 'Streams CPU, thermal & heartbeat frames via Socket.IO',
-        accent: 'primary',
-      },
-      {
-        stage: 'CEP Threshold Engine',
-        detail: 'Evaluates sliding-window anomalies & raises live alerts',
-        accent: 'tertiary',
-      },
-      {
-        stage: 'Webhook Command Bus',
-        detail: 'Dispatches signed Restart, OTA Update & RDP actions',
-        accent: 'secondary',
-      },
-      {
-        stage: 'React Fleet NOC',
-        detail: 'Live device topology, command logs & ACK state',
-        accent: 'primary',
-      },
-    ],
-    engineeringBreakdown: [
-      'Engineered persistent Socket.IO rooms for low-latency device telemetry updates and deterministic command acknowledgement tracking.',
-      'Decoupled CEP alerting rules from device ingestion so threshold policies can trigger automated remediation webhooks.',
-    ],
-    telemetryMetrics: [
-      { label: 'Transport', value: 'Persistent Socket.IO' },
-      { label: 'Remote Ops', value: 'Restart / OTA / RDP' },
-      { label: 'Alerting', value: 'CEP Rule Engine' },
     ],
   },
   {
@@ -543,28 +686,36 @@ export const PROJECTS: ProjectItem[] = [
     ],
     valueProp:
       'Native .NET 8 WPF desktop observer pairing Windows UI Automation with OCR & LLM hooks.',
+    hookLine:
+      'Automates WhatsApp Desktop via webhooks and verifies the exact open chat with OCR before pressing send.',
     problemStatement:
-      'Desktop workflows in closed native apps like WhatsApp Desktop lack clean APIs and break under brittle coordinate-click macros whenever window layouts shift.',
+      'Desktop workflows in closed native apps like WhatsApp Desktop lack clean APIs and fail under brittle coordinate macros when window layouts shift.',
     summary:
       'Native Windows automation engine monitoring active desktop processes and automating WhatsApp Desktop workflows via webhook polling, OCR visual verification checks, and an extensible AI-services layer for LLM orchestration.',
     stack: ['C#', '.NET 8', 'WPF', 'SQLite', 'Windows UI Automation', 'OCR'],
-    githubUrl: 'https://github.com/Vishnu0721',
+    githubUrl: 'https://github.com/Vishnu0721/winspark',
     liveUrl: '',
     screenshots: [
       {
         src: '/screenshots/winSpark/Screenshot 2026-12-14 134759.png',
         caption: 'winSpark .NET 8 WPF desktop observer & active workflow monitor',
-        viewLabel: '01 // WPF Observer Shell',
+        viewLabel: '01 · WPF Observer Shell',
+        focalPoint: 'center top',
+        inset: { top: 3, right: 0, bottom: 7, left: 0 },
       },
       {
         src: '/screenshots/winSpark/Screenshot 2026-12-14 134813.png',
         caption: 'Windows UI Automation inspection + OCR verification pipeline',
-        viewLabel: '02 // UI Tree & OCR Gate',
+        viewLabel: '02 · UI Tree & OCR Gate',
+        focalPoint: 'center top',
+        inset: { top: 3, right: 0, bottom: 7, left: 0 },
       },
       {
         src: '/screenshots/winSpark/Screenshot 2026-12-14 134843.png',
         caption: 'SQLite execution audit logs & AI service orchestration panel',
-        viewLabel: '03 // Audit Store & LLM Hooks',
+        viewLabel: '03 · Audit Store & LLM Hooks',
+        focalPoint: 'center top',
+        inset: { top: 3, right: 0, bottom: 7, left: 0 },
       },
     ],
     architectureDiagram: [
@@ -590,8 +741,9 @@ export const PROJECTS: ProjectItem[] = [
       },
     ],
     engineeringBreakdown: [
-      'Combined Windows UI Automation element trees with OCR fallback checks so automated WhatsApp Desktop flows remain resilient to UI shifts.',
-      'Persisted execution history and state checkpoints locally in SQLite inside a low-overhead .NET 8 WPF shell.',
+      'Created an automated WhatsApp Desktop workflow triggered by external webhook requests with zero manual typing or clicking.',
+      'Added OCR verification checks to confirm the exact target conversation is open before dispatching messages, preventing misdirected sends.',
+      'Designed an extensible AI orchestration layer backed by SQLite audit checkpoints inside a low-overhead .NET 8 WPF desktop shell.',
     ],
     telemetryMetrics: [
       { label: 'Runtime', value: 'C# / .NET 8 WPF' },
@@ -599,143 +751,42 @@ export const PROJECTS: ProjectItem[] = [
       { label: 'Storage', value: 'Local SQLite Log' },
     ],
   },
-  {
-    id: 'performancescale',
-    slug: 'performancescale',
-    title: 'PerformanceScale — Smart Biometric Shoe Recommendation Kiosk',
-    shortTitle: 'PerformanceScale',
-    domainBadge: 'Hardware IoT & AR Vision',
-    featured: false,
-    lenses: ['Applied AI & Simulation'],
-    badges: [
-      { label: 'AAVISHKAR Showcase', tone: 'tertiary' },
-      { label: 'Hardware + MediaPipe AR', tone: 'secondary' },
-    ],
-    valueProp:
-      'Arduino biometric kiosk fused with Flask recommendation scoring & MediaPipe AR try-on.',
-    problemStatement:
-      'In-store footwear shoppers frequently select suboptimal sole support and sizing without gait or biometric context, leading to discomfort and high retail return rates.',
-    summary:
-      'Physical biometric kiosk capturing height, weight, and BMI via Arduino sensors, computing footwear matches through a Flask ranking engine, and rendering real-time AR virtual try-on via MediaPipe.',
-    stack: ['Arduino', 'Python Flask', 'MediaPipe', 'JavaScript'],
-    githubUrl: 'https://github.com/Vishnu0721',
-    liveUrl: '',
-    demoVideo: {
-      label: 'PerformanceScale Demo Video',
-      driveUrl:
-        'https://drive.google.com/file/d/1aoCqj6swHI1GLyQ2q1NVbg3SmuEWNl6R/view?usp=sharing',
-      embedUrl: 'https://drive.google.com/file/d/1aoCqj6swHI1GLyQ2q1NVbg3SmuEWNl6R/preview',
-    },
-    screenshots: [
-      {
-        src: '/screenshots/Performance_Scale/Screenshot 2026-12-14 141144.png',
-        caption: 'Biometric kiosk interface capturing height, weight & BMI telemetry',
-        viewLabel: '01 // Biometric Sensor Capture',
-      },
-      {
-        src: '/screenshots/Performance_Scale/Screenshot 2026-12-14 141158.png',
-        caption: 'Flask ranking matrix matching biomechanics to footwear specs',
-        viewLabel: '02 // Flask Ranking Engine',
-      },
-      {
-        src: '/screenshots/Performance_Scale/Screenshot 2026-12-14 141220.png',
-        caption: 'MediaPipe real-time AR virtual shoe try-on mirror',
-        viewLabel: '03 // MediaPipe AR Overlay',
-      },
-    ],
-    architectureDiagram: [
-      {
-        stage: 'Arduino Sensor Array',
-        detail: 'Captures height, weight & derived BMI over serial bridge',
-        accent: 'primary',
-      },
-      {
-        stage: 'Flask Ranking Engine',
-        detail: 'Matches biometric profile against footwear fit matrix',
-        accent: 'tertiary',
-      },
-      {
-        stage: 'MediaPipe Pose/Foot AR',
-        detail: 'Tracks live keypoint anchors for virtual shoe overlay',
-        accent: 'secondary',
-      },
-      {
-        stage: 'Kiosk Web Display',
-        detail: 'Interactive fit breakdown & real-time AR mirror',
-        accent: 'primary',
-      },
-    ],
-    engineeringBreakdown: [
-      'Bridged hardware sensor readings from Arduino into a Python Flask service for sub-second footwear profile ranking.',
-      'Integrated MediaPipe landmark tracking in the browser for real-time AR virtual try-on during live AAVISHKAR / Infosys demonstrations.',
-    ],
-    telemetryMetrics: [
-      { label: 'Showcase', value: 'AAVISHKAR / Infosys' },
-      { label: 'Sensors', value: 'Arduino Height + Weight' },
-      { label: 'Vision', value: 'MediaPipe AR Overlay' },
-    ],
-  },
-];
-
-export const ARCHITECTURE_LAYERS: ArchitectureLayer[] = [
-  {
-    code: '01 //',
-    title: 'Frontend, 3D & Desktop UI',
-    subtitle: 'Interactive web interfaces, WebGL simulations & native Windows tooling',
-    lenses: ['Full-Stack & Cloud', 'Applied AI & Simulation'],
-    accent: 'primary',
-    items: [
-      'React.js',
-      'Three.js',
-      'Plotly.js',
-      'JavaScript (ES6+)',
-      'HTML5 / CSS3',
-      'C# (.NET 8 / WPF)',
-    ],
-  },
-  {
-    code: '02 //',
-    title: 'Backend, APIs & Distributed Systems',
-    subtitle: 'Low-latency REST services, bidirectional sockets & systems programming',
-    lenses: ['Full-Stack & Cloud'],
-    accent: 'secondary',
-    items: ['Python', 'FastAPI', 'Flask', 'Node.js', 'Socket.IO', 'REST APIs', 'C'],
-  },
-  {
-    code: '03 //',
-    title: 'AI, Machine Learning & Quantum',
-    subtitle: 'Vision ensembles, gradient-boosted forecasting & quantum state simulation',
-    lenses: ['Applied AI & Simulation'],
-    accent: 'tertiary',
-    items: [
-      'PyTorch',
-      'CLIP',
-      'MobileNetV2',
-      'LightGBM',
-      'MediaPipe',
-      'OCR',
-      'Qiskit',
-      'Cirq',
-    ],
-  },
-  {
-    code: '04 //',
-    title: 'Cloud, DevOps & Data Stores',
-    subtitle: 'AWS event-driven pipelines, containerized delivery & persistent data layers',
-    lenses: ['Full-Stack & Cloud'],
-    accent: 'primary',
-    items: [
-      'AWS (EC2, VPC, S3, DynamoDB, SNS, Lambda)',
-      'CI/CD',
-      'Containerization',
-      'MongoDB',
-      'SQLite',
-      'Git / GitHub',
-    ],
-  },
 ];
 
 export const EXPERIENCES: ExperienceItem[] = [
+  {
+    id: 'brainymed-swe',
+    role: 'Software Intern',
+    company: 'BrainyMed',
+    period: 'Jun 2026 – Present',
+    location: 'Remote · Texas, USA',
+    type: 'Software Engineering',
+    featured: true,
+    summary:
+      'Contributing as a remote Software Intern for a Texas-based engineering team, architecting desktop automation tooling and real-time fleet telemetry consoles.',
+    timelineHighlights: [
+      'Architecting desktop automation and real-time fleet telemetry systems for production operational workflows.',
+      'Delivered winSpark and wIoT end-to-end — click Inspect Role to view detailed deliverables and system links.',
+    ],
+    highlights: [
+      'winSpark (Windows Automation & Observation): Built a .NET 8 / WPF desktop observer with webhook-triggered WhatsApp Desktop flows, UI Automation + OCR verification gates, and an extensible AI orchestration layer.',
+      'wIoT (Device Fleet Control): Engineered a React + FastAPI + Socket.IO console with push state updates, sliding-window CPU spike filtering, and remote Restart / OTA dispatch.',
+    ],
+    stack: [
+      'C# / .NET 8',
+      'WPF',
+      'UI Automation',
+      'OCR',
+      'SQLite',
+      'React',
+      'FastAPI',
+      'Socket.IO',
+    ],
+    linkedProjectIds: ['winspark', 'wiot'],
+    certificatePath: '',
+    certificateTitle: '',
+    certificateBadge: '2 Shipped Platforms',
+  },
   {
     id: 'apssdc-aws',
     role: 'AWS Cloud DevOps Intern',
@@ -811,7 +862,7 @@ export const LEADERSHIP_ITEMS: LeadershipItem[] = [
 
 export const EDUCATION = {
   degree: 'B.Tech in Computer Science & Engineering',
-  institution: 'GVPCDPGC (A), Visakhapatnam',
+  institution: 'Gayatri Vidya Parishad College for Degree & PG Courses (GVPCDPGC), Visakhapatnam',
   period: '2023 – 2027',
   cgpa: '8.3',
 };
@@ -825,6 +876,7 @@ export const CERTIFICATES: CertificateItem[] = [
     scoreOrMeta: '82% Consolidated Score',
     imagePath: '/certificates/IOT-nptel.png',
     category: 'Academic & NPTEL',
+    highlight: true,
     description:
       'IIT Kharagpur NPTEL certification covering IoT protocols, edge sensing architectures, and cloud telemetry integration.',
   },
@@ -856,10 +908,12 @@ export const CERTIFICATES: CertificateItem[] = [
     issuer: 'Google',
     badge: 'Official Cohort',
     scoreOrMeta: 'GVPCDPGC (A) Campus Lead',
-    imagePath: '/certificates/gsa-2026.png',
+    imagePath: '',
     category: 'Hackathon & Leadership',
+    comingSoon: true,
+    highlight: true,
     description:
-      'Selected to represent Google developer & AI ecosystems on campus, mentoring peers and organizing technical workshops.',
+      'Selected to represent Google developer & AI ecosystems on campus, mentoring peers and organizing technical workshops. Official credential certificate will be uploaded soon.',
   },
   {
     id: 'aqvh-2nd',
@@ -867,8 +921,9 @@ export const CERTIFICATES: CertificateItem[] = [
     issuer: 'AQVH National',
     badge: '2nd Prize Winner',
     scoreOrMeta: 'QuantumViz Build',
-    imagePath: '/certificates/aqvh-2nd.png',
+    imagePath: '/certificates/AQVH -2nd prize.png',
     category: 'Hackathon & Leadership',
+    highlight: true,
     description:
       'National-level recognition for architecting QuantumViz, an interactive multi-qubit OpenQASM & Bloch sphere simulator.',
   },
@@ -884,15 +939,15 @@ export const CERTIFICATES: CertificateItem[] = [
       'Comprehensive Java language certification covering collections, concurrency fundamentals, and enterprise OOP.',
   },
   {
-    id: 'gfg-js',
-    title: 'JavaScript Mastery Certification',
-    issuer: 'GeeksforGeeks',
+    id: 'geekster-js',
+    title: 'Mastering JavaScript Fundamentals',
+    issuer: 'Geekster',
     badge: 'Verified Credential',
-    scoreOrMeta: 'ES6+ & Async JS',
-    imagePath: '/certificates/gfg-js.png',
+    scoreOrMeta: 'ES6+ & JS Fundamentals • Nov 2024',
+    imagePath: '/certificates/java Script-GFG.jpeg',
     category: 'Industry & Coding',
     description:
-      'Modern JavaScript certification covering closures, asynchronous promises, DOM architecture, and ES6+ patterns.',
+      'JavaScript certification covering core language syntax, closures, asynchronous execution, DOM architecture, and ES6+ fundamentals.',
   },
   {
     id: 'codechef-python',
@@ -902,18 +957,41 @@ export const CERTIFICATES: CertificateItem[] = [
     scoreOrMeta: 'Python & DSA',
     imagePath: '/certificates/python - codechef.png',
     category: 'Industry & Coding',
+    highlight: true,
     description:
       'Verified Python proficiency paired with 500+ algorithmic problem-solving milestones on CodeChef.',
   },
   {
-    id: 'coursera',
-    title: 'Verified Specialization',
-    issuer: 'Coursera',
-    badge: 'Verified Certificate',
-    scoreOrMeta: 'Cloud & Full-Stack Track',
-    imagePath: '/certificates/coursera.png',
+    id: 'linkedin-genai',
+    title: 'What Is Generative AI?',
+    issuer: 'LinkedIn Learning',
+    badge: 'Verified Credential',
+    scoreOrMeta: 'Generative AI Tools • May 2026',
+    imagePath: '/certificates/Introduction to Gen AI - LinkedIn Learning.jpeg',
     category: 'Industry & Coding',
     description:
-      'Completed verified Coursera technical coursework strengthening cloud infrastructure and software engineering foundations.',
+      'NASBA CPE-accredited LinkedIn Learning certification covering Generative AI fundamentals, AI tools, and practical applications.',
+  },
+  {
+    id: 'sololearn-sql-intermediate',
+    title: 'SQL Intermediate',
+    issuer: 'Sololearn',
+    badge: 'Verified Credential',
+    scoreOrMeta: 'Relational Queries • Aug 2026',
+    imagePath: '/certificates/SQL Intermediate.jpeg',
+    category: 'Industry & Coding',
+    description:
+      'Verified Sololearn credential demonstrating practical and theoretical proficiency in intermediate SQL queries, joins, and aggregations.',
+  },
+  {
+    id: 'sololearn-sql-intro',
+    title: 'Introduction to SQL',
+    issuer: 'Sololearn',
+    badge: 'Verified Credential',
+    scoreOrMeta: 'SQL Fundamentals • Aug 2026',
+    imagePath: '/certificates/Introduction to SQL.jpeg',
+    category: 'Industry & Coding',
+    description:
+      'Verified Sololearn credential covering foundational SQL syntax, filtering, sorting, and relational database querying.',
   },
 ];

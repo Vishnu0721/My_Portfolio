@@ -1,125 +1,102 @@
-# Bathakari Vishnu — Daylight Editorial Architectural Portfolio
+# Bathakari Vishnu — Architectural Engineering Portfolio
 
-Built with **React 19**, **TypeScript**, **Vite**, **Tailwind CSS v4**, and **Three.js**.
-
-## Key Features
-- **Daylight Editorial ("Architectural Alabaster")** light default theme + **Obsidian Studio** dark mode toggle persisted in `localStorage`
-- **Two-Stage Entry Gate** (`EntryCoverGate`) with return-to-cover support (`BV // 27` / `← Cover`)
-- **Custom Context-Aware Cursor** (`Open Case →`, `View Credential`, magnetic link feedback) + top scroll-progress hairline bar
-- **Interactive 3D Bloch Sphere** (`H`, `X`, `Z`, `|0⟩` gates) adapting to Light & Dark themes
-- **Full-Page Split Case Studies** (`ProjectCaseStudyView`) with interactive screenshot slideshows (`01 / 03`, arrows, dots, auto-play) and conditional single primary CTA (`Launch Live App ↗` vs `View Source on GitHub ↗`)
-- **Interactive Certificate Lightbox** modal (`CertificateLightbox`) for inspecting credentials in full screen
+Personal developer portfolio for **Bathakari Vishnu** (`B.Tech CSE '27 | AI-Enabled Full-Stack & Cloud Software Engineer`), built with **React 19**, **TypeScript**, **Vite**, **Tailwind CSS v4**, and **Three.js**.
 
 ---
 
-## Complete Commands to Run (`D:\My_Portfolio`)
+## Implemented Highlights
 
-### 1. Open Project Directory
+- **Daylight Editorial Theme + Dark Mode:** Default **Architectural Alabaster** light theme (`#FAFAF8`) paired with an **Obsidian Studio** dark mode toggle (`localStorage` persisted via `useTheme`).
+- **Two-Stage Entry Cover Gate:** Opening cover card (`EntryCoverGate`) with return-to-cover support (`BV · 27` / `Cover` in navbar).
+- **Shareable Hash Routing:** URL hash state syncing (`#workspace`, `#projects`, `#architecture`, `#experience`, `#leadership`, `#certifications`, `#contact`, and `#case/<slug>`) supporting browser Back/Forward and one-click **Share Case** links.
+- **Tiered `2 + 4` Showcase & Contrast Band Rhythm:**
+  - Flagship `2 + 4` project hierarchy (`ProjectsGrid`) featuring **QuantumViz** (live 3D Bloch Sphere) & **Satellite Disaster AI** in wide split showcase cards, paired with **PhantomGuard**, **wIoT**, **PerformanceScale**, and **winSpark**
+  - High-contrast full-bleed **How I Design Systems** Indigo band (`EngineeringPrinciplesBand`) linking architectural decisions directly to project Case Studies
+  - **Instrument Serif** editorial pairing alongside **Space Grotesk**, **Plus Jakarta Sans**, and **JetBrains Mono**
+- **Visual Interactive Case Studies (`ProjectCaseStudyView`):**
+  - `Gap Identified → Engineered Fix` visual split comparison
+  - Interactive animated 4-stage node graph (`ArchitectureBlueprint` with **Trace Data Flow** animation)
+  - Dedicated interactive mini-labs for every project (`ProjectVisualLab` + procedural Three.js `BlochSphereWidget` for QuantumViz)
+  - Auto-advancing screenshot slideshows (pauses on hover and respects `prefers-reduced-motion`), miniature visual thumbnail strip, embedded Google Drive demo videos, and single conditional CTA (`Launch Live App ↗` vs. `View Source on GitHub ↗`)
+- **Architecture & Experience:**
+  - **Cross-Highlighted Tech Stack Matrix (`ArchitectureMatrix`):** 4 engineering layers with project cross-filtering and hover proof tracing directly to Case Studies
+  - Internships showcase (`BrainyMed` featuring `winSpark` & `wIoT`, `APSSDC`, `Pantech.ai`) with click-to-inspect `ExperienceModal` and verified certificates
+  - Interactive Leadership Impact Spotlight (`GSA '26`, `AQVH 2nd Prize`, `TalentAP Top 40 & Lendi Finalist`, `Eagers Coding Club & 24-Hr Hackathon`)
+  - Filterable Certifications table with desktop hover previews, full-screen `CertificateLightbox`, and `"Coming Soon!"` state for upcoming credentials (`GSA 2026`)
+- **Direct Contact Form (`ActionFooter`):** Inline Web3Forms email delivery straight to your inbox with pre-filled Gmail / Mail App fallback, copyable email (`bv793123@gmail.com`), phone link, and resume PDF link.
+
+---
+
+## Commands (`D:\My_Portfolio`)
+
 ```powershell
+# 1. Navigate to workspace
 cd D:\My_Portfolio
-```
 
-### 2. Install Dependencies (First time / fresh clone)
-```powershell
+# 2. Install dependencies (first time / fresh clone)
 npm install
-```
 
-### 3. Start Local Development Server (Hot Reload)
-```powershell
+# 3. Start local dev server (http://localhost:5173/)
 npm run dev
-```
-Open the local URL printed in the terminal (default `http://localhost:5173/`).
 
-### 4. Type-Check Only (Without Building)
-```powershell
+# 4. Run TypeScript check without emitting files
 npx tsc -b --noEmit
-```
 
-### 5. Build for Production (`dist/`)
-```powershell
+# 5. Build production bundle (dist/)
 npm run build
-```
 
-### 6. Preview Production Build Locally
-```powershell
+# 6. Preview production build locally (http://localhost:4173/)
 npm run preview
 ```
-Serves `dist/` locally (default `http://localhost:4173/`).
 
 ---
 
-## Where to Upload Assets & Update Details
+## Deployment Checklist (Vercel / Netlify / Root Domain)
 
-### A. Images, Resume & Certificates (`D:\My_Portfolio\public\`)
+This repository uses root-relative asset paths (`base: '/'` in `vite.config.ts`). Deploy the `dist/` directory on **Vercel** or **Netlify** (or a root domain such as `<username>.github.io`) with:
 
-1. **Portrait Photo (`public\images\`):**
-   - Already present: `public/images/vishnu-portrait.jpg.png`
-   - To replace, overwrite that file or drop `vishnu-portrait.jpg` / `.png` / `.jpeg` inside `public/images/`.
+- **Framework Preset:** `Vite`
+- **Build Command:** `npm run build`
+- **Output Directory:** `dist`
 
-2. **Resume PDF (`public\`):**
-   - Already present: `public/Vishnu_resume.pdf`
-   - Replace `public/Vishnu_resume.pdf` whenever you update your resume (keep the exact filename).
-
-3. **Project Screenshots (`public\screenshots\`):**
-   Drop up to 3 `.png` screenshots per project using these exact filenames:
-   - **QuantumViz:** `quantumviz-1.png`, `quantumviz-2.png`, `quantumviz-3.png`
-   - **Satellite Disaster Monitoring:** `disaster-monitoring-1.png`, `disaster-monitoring-2.png`, `disaster-monitoring-3.png`
-   - **PhantomGuard:** `phantomguard-1.png`, `phantomguard-2.png`, `phantomguard-3.png`
-   - **wIoT:** `wiot-1.png`, `wiot-2.png`, `wiot-3.png`
-   - **winSpark:** `winspark-1.png`, `winspark-2.png`, `winspark-3.png`
-   - **PerformanceScale:** `performancescale-1.png`, `performancescale-2.png`, `performancescale-3.png`
-
-4. **Certificate Images (`public\certificates\`):**
-   Drop certificate `.png` files using these exact filenames:
-   - `nptel-iot.png` — NPTEL Internet of Things (Elite + Silver, 82%)
-   - `nptel-se.png` — NPTEL Introduction to Software Engineering (Elite + Silver, 82%)
-   - `nptel-oop.png` — NPTEL Object-Oriented Programming (Elite + Silver, 76%)
-   - `gsa-2026.png` — Google Student Ambassador 2026 — Semester 2
-   - `aqvh-2nd.png` — AQVH National Quantum Computing Hackathon — 2nd Prize
-   - `infosys-java.png` — Infosys Springboard — Java
-   - `gfg-js.png` — GeeksforGeeks — JavaScript
-   - `codechef-python.png` — CodeChef — Python (500+ Problems Solved)
-   - `coursera.png` — Coursera — Verified Specialization
+### Post-Deployment Checks
+1. **Web3Forms Allowed Domain:** In your [Web3Forms](https://app.web3forms.com/) form settings, update **Website URL** from `localhost` to your live production domain (or enable all domains) so production form submissions succeed without domain blocks.
+2. **Test Key Flows Live:** Verify Cover Gate → Workspace → Case Study deep link (`#case/quantumviz`), Light/Dark toggle, Resume PDF (`Bathakari Vishnu resume.pdf`), Certificate Lightbox, and sending one test message from the live contact form.
 
 ---
 
-### B. Profile Links, Project URLs & Text Content (`src\data\portfolio.ts`)
+## Updating Content & Assets
 
-All portfolio content lives in [`src/data/portfolio.ts`](src/data/portfolio.ts):
-
-- **`PROFILE`** (lines ~100–138):
-  - Update `links.codechef` (add your exact CodeChef handle URL)
-  - Update `links.coursera` (add your public Coursera profile/credential URL if desired; currently scrolls to `#certifications`)
-  - Verify `email`, `phone`, `links.github`, `links.linkedin`, `coverBio`, and `telemetryChips`.
-- **`PROJECTS`** (lines ~146+):
-  - For each project (`quantumviz`, `disaster-monitoring`, `phantomguard`, `wiot`, `winspark`, `performancescale`):
-    - Update `githubUrl` with the project's specific repository URL (e.g. `https://github.com/Vishnu0721/<repo-name>`).
-    - Set `liveUrl: 'https://...'` if deployed so the Case Study shows **`Launch Live App ↗`**. Leave `liveUrl: ''` empty to show **`View Source on GitHub ↗`**.
-    - Add or remove entries in `screenshots` if a project has fewer or more than 3 screenshots.
-- **`ARCHITECTURE_LAYERS`**, **`EXPERIENCES`**, **`LEADERSHIP_ITEMS`**, **`EDUCATION`**, **`CERTIFICATES`**:
-  - Edit or add new internships, hackathon wins, skills, or certificates directly in those arrays.
+- **Central Configuration:** [`src/data/portfolio.ts`](src/data/portfolio.ts) controls `PROFILE`, `PROJECTS`, `EXPERIENCES`, `LEADERSHIP_ITEMS`, `EDUCATION`, and `CERTIFICATES`.
+- **Static Assets (`public/`):**
+  - Portrait photo: `public/images/vishnu-portrait.jpg`
+  - Resume PDF: `public/Bathakari Vishnu resume.pdf`
+  - Project screenshots: `public/screenshots/<project-folder>/`
+  - Certificates: `public/certificates/`
 
 ---
 
 ## Project Structure
+
 ```text
 D:\My_Portfolio
-├── index.html
+├── .gitignore
+├── index.html                    # Fonts, OpenGraph/Twitter meta, BV SVG favicon, theme init
 ├── package.json
 ├── vite.config.ts
 ├── public/
-│   ├── images/              # vishnu-portrait.jpg.png
-│   ├── screenshots/         # Drop <project-slug>-1..3.png here
-│   ├── certificates/        # Drop <certificate-id>.png here
-│   └── Vishnu_resume.pdf    # Resume PDF
+│   ├── Bathakari Vishnu resume.pdf
+│   ├── images/                   # vishnu-portrait.jpg
+│   ├── screenshots/              # Per-project UI screenshots
+│   └── certificates/             # Verified certificates (PNG / JPEG)
 └── src/
-    ├── App.tsx
+    ├── App.tsx                   # Stage routing & URL hash synchronization
+    ├── index.css                 # Tailwind v4 tokens (Light Alabaster & Dark Obsidian)
     ├── main.tsx
-    ├── index.css
     ├── hooks/
     │   └── useTheme.ts
     ├── data/
-    │   └── portfolio.ts     # All editable profile, project & certificate details
+    │   └── portfolio.ts          # All portfolio content, URLs, & Web3Forms key config
     └── components/
         ├── ActionFooter.tsx
         ├── ArchitectureBlueprint.tsx
@@ -128,19 +105,18 @@ D:\My_Portfolio
         ├── CertificateLightbox.tsx
         ├── CertificationsSection.tsx
         ├── CustomCursor.tsx
+        ├── EngineeringPrinciplesBand.tsx
         ├── EntryCoverGate.tsx
+        ├── ExperienceModal.tsx
         ├── ExperienceTimeline.tsx
         ├── HeroSection.tsx
         ├── LeadershipSection.tsx
         ├── Navbar.tsx
         ├── PortraitImage.tsx
         ├── ProjectCaseStudyView.tsx
+        ├── ProjectVisualLab.tsx
         ├── ProjectsGrid.tsx
         ├── ScrollProgressBar.tsx
         ├── ScrollReveal.tsx
         └── ThemeToggle.tsx
 ```
-
-## Deployment (Vercel / Netlify / GitHub Pages Root)
-- **Build Command:** `npm run build`
-- **Output Directory:** `dist`

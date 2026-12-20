@@ -18,8 +18,16 @@ export const ScrollReveal: React.FC<ScrollRevealProps> = ({
     const el = ref.current;
     if (!el) return;
 
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const prefersReducedMotion =
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (prefersReducedMotion || typeof IntersectionObserver === 'undefined') {
+      setVisible(true);
+      return;
+    }
+
+    const rect = el.getBoundingClientRect();
+    if (rect.top <= window.innerHeight + 60) {
       setVisible(true);
       return;
     }
@@ -33,7 +41,7 @@ export const ScrollReveal: React.FC<ScrollRevealProps> = ({
           }
         }
       },
-      { threshold: 0.04, rootMargin: '0px 0px -12px 0px' }
+      { threshold: 0.02, rootMargin: '60px 0px 80px 0px' }
     );
 
     observer.observe(el);

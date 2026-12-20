@@ -1,56 +1,197 @@
-import { useCallback, useEffect, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { CheckCircle2 } from 'lucide-react';
 import { ActionFooter } from './components/ActionFooter';
 import { ArchitectureMatrix } from './components/ArchitectureMatrix';
 import { CertificateLightbox } from './components/CertificateLightbox';
 import { CertificationsSection } from './components/CertificationsSection';
 import { CustomCursor } from './components/CustomCursor';
+import { ErrorBoundary } from './components/ErrorBoundary';
+import { EngineeringPrinciplesBand } from './components/EngineeringPrinciplesBand';
 import { EntryCoverGate } from './components/EntryCoverGate';
 import { ExperienceModal } from './components/ExperienceModal';
 import { ExperienceTimeline } from './components/ExperienceTimeline';
 import { HeroSection } from './components/HeroSection';
 import { LeadershipSection } from './components/LeadershipSection';
 import { Navbar } from './components/Navbar';
-import { ProjectCaseStudyView } from './components/ProjectCaseStudyView';
 import { ProjectsGrid } from './components/ProjectsGrid';
 import { ScrollProgressBar } from './components/ScrollProgressBar';
 import {
   CertificateItem,
   ExperienceItem,
   PROFILE,
+  PROJECTS,
   ProjectItem,
-  RoleLens,
 } from './data/portfolio';
 import { useTheme } from './hooks/useTheme';
 
+const ProjectCaseStudyView = lazy(() =>
+  import('./components/ProjectCaseStudyView').then((mod) => ({
+    default: mod.ProjectCaseStudyView,
+  }))
+);
+
+interface HashRouteState {
+  enteredWorkspace: boolean;
+  project: ProjectItem | null;
+  sectionAnchor: string | null;
+}
+
+function parseHashRoute(hash: string): HashRouteState {
+  const clean = hash.trim();
+  if (clean === '#cover') {
+    return { enteredWorkspace: false, project: null, sectionAnchor: null };
+  }
+  if (!clean || clean === '#' || clean === '#workspace') {
+    return { enteredWorkspace: true, project: null, sectionAnchor: null };
+  }
+
+  if (clean.startsWith('#case/')) {
+    const slug = decodeURIComponent(clean.slice('#case/'.length))
+      .replace(/\/+$/, '')
+      .toLowerCase();
+    const matched =
+      PROJECTS.find((p) => p.slug.toLowerCase() === slug || p.id.toLowerCase() === slug) ?? null;
+    return {
+      enteredWorkspace: true,
+      project: matched,
+      sectionAnchor: matched ? null : '#projects',
+    };
+  }
+
+  const validSections = new Set([
+    '#top',
+    '#projects',
+    '#architecture',
+    '#experience',
+    '#leadership',
+    '#certifications',
+    '#contact',
+  ]);
+
+  return {
+    enteredWorkspace: true,
+    project: null,
+    sectionAnchor: validSections.has(clean) ? clean : null,
+  };
+}
+
 export function App() {
   const { theme, toggleTheme } = useTheme();
-  const [enteredWorkspace, setEnteredWorkspace] = useState(false);
-  const [activeLens, setActiveLens] = useState<RoleLens>('All Systems');
-  const [activeProject, setActiveProject] = useState<ProjectItem | null>(null);
+  const [initialRoute] = useState<HashRouteState>(() =>
+    typeof window !== 'undefined'
+      ? parseHashRoute(window.location.hash)
+      : { enteredWorkspace: false, project: null, sectionAnchor: null }
+  );
+  const [enteredWorkspace, setEnteredWorkspace] = useState(initialRoute.enteredWorkspace);
+  const [activeProject, setActiveProject] = useState<ProjectItem | null>(initialRoute.project);
   const [activeExperience, setActiveExperience] = useState<ExperienceItem | null>(null);
   const [activeCertificate, setActiveCertificate] = useState<CertificateItem | null>(null);
   const [emailCopied, setEmailCopied] = useState(false);
+  const navTimerRef = useRef<number | null>(null);
 
-  const handleEnterWorkspace = useCallback((anchor?: string) => {
-    setEnteredWorkspace(true);
-    window.setTimeout(() => {
-      if (anchor) {
-        const target = document.querySelector(anchor);
-        target?.scrollIntoView({ behavior: 'smooth' });
-      } else {
-        window.scrollTo({ top: 0, behavior: 'auto' });
-      }
-    }, 60);
+  const scheduleScroll = useCallback((fn: () => void, delayMs: number) => {
+    if (navTimerRef.current !== null) {
+      window.clearTimeout(navTimerRef.current);
+    }
+    navTimerRef.current = window.setTimeout(() => {
+      navTimerRef.current = null;
+      fn();
+    }, delayMs);
   }, []);
+
+  useEffect(() => {
+    return () => {
+      if (navTimerRef.current !== null) {
+        window.clearTimeout(navTimerRef.current);
+      }
+    };
+  }, []);
+
+  const syncHash = useCallback((nextHash: string) => {
+    if (typeof window === 'undefined') return;
+    if (!nextHash) {
+      if (window.location.hash) {
+        window.history.pushState(null, '', `${window.location.pathname}${window.location.search}`);
+      }
+      return;
+    }
+    if (window.location.hash !== nextHash) {
+      window.location.hash = nextHash;
+    }
+  }, []);
+
+  useEffect(() => {
+    if (initialRoute.enteredWorkspace && initialRoute.sectionAnchor) {
+      const timer = window.setTimeout(() => {
+        document.querySelector(initialRoute.sectionAnchor!)?.scrollIntoView({ behavior: 'auto' });
+      }, 80);
+      return () => window.clearTimeout(timer);
+    }
+  }, [initialRoute]);
+
+  useEffect(() => {
+    const handleRouteChange = () => {
+      const next = parseHashRoute(window.location.hash);
+      setEnteredWorkspace(next.enteredWorkspace);
+      setActiveProject(next.project);
+      setActiveExperience(null);
+      setActiveCertificate(null);
+      if (next.enteredWorkspace && next.sectionAnchor) {
+        window.setTimeout(() => {
+          document.querySelector(next.sectionAnchor!)?.scrollIntoView({ behavior: 'smooth' });
+        }, 60);
+      }
+    };
+
+    window.addEventListener('hashchange', handleRouteChange);
+    window.addEventListener('popstate', handleRouteChange);
+    return () => {
+      window.removeEventListener('hashchange', handleRouteChange);
+      window.removeEventListener('popstate', handleRouteChange);
+    };
+  }, []);
+
+  const handleEnterWorkspace = useCallback(
+    (anchor?: string) => {
+      setEnteredWorkspace(true);
+      syncHash(anchor || '#workspace');
+      scheduleScroll(() => {
+        if (anchor) {
+          const target = document.querySelector(anchor);
+          target?.scrollIntoView({ behavior: 'smooth' });
+        } else {
+          window.scrollTo({ top: 0, behavior: 'auto' });
+        }
+      }, 60);
+    },
+    [syncHash, scheduleScroll]
+  );
 
   const handleBackToCover = useCallback(() => {
     setActiveProject(null);
     setActiveExperience(null);
     setActiveCertificate(null);
     setEnteredWorkspace(false);
+    syncHash('#cover');
     window.scrollTo({ top: 0, behavior: 'auto' });
-  }, []);
+  }, [syncHash]);
+
+  const handleOpenProject = useCallback(
+    (project: ProjectItem) => {
+      setEnteredWorkspace(true);
+      setActiveProject(project);
+      syncHash(`#case/${project.slug}`);
+    },
+    [syncHash]
+  );
+
+  const handleCloseProject = useCallback(() => {
+    setActiveProject(null);
+    syncHash('#projects');
+    scheduleScroll(() => {
+      document.getElementById('projects')?.scrollIntoView({ behavior: 'auto' });
+    }, 30);
+  }, [syncHash, scheduleScroll]);
 
   const handleCopyEmail = useCallback(async () => {
     try {
@@ -75,6 +216,16 @@ export function App() {
     return () => window.clearTimeout(timer);
   }, [emailCopied]);
 
+  useEffect(() => {
+    if (!enteredWorkspace) {
+      document.title = `${PROFILE.name} — Live Telemetry & Systems Portfolio`;
+    } else if (activeProject) {
+      document.title = `${activeProject.shortTitle.replace(' Fleet Control', '')} · Case Study — ${PROFILE.name}`;
+    } else {
+      document.title = `${PROFILE.name} — AI-Enabled Full-Stack & Cloud Engineer`;
+    }
+  }, [enteredWorkspace, activeProject]);
+
   return (
     <>
       <CustomCursor />
@@ -86,12 +237,26 @@ export function App() {
           onEnterWorkspace={handleEnterWorkspace}
         />
       ) : activeProject ? (
-        <ProjectCaseStudyView
-          project={activeProject}
-          theme={theme}
-          onToggleTheme={toggleTheme}
-          onBack={() => setActiveProject(null)}
-        />
+        <ErrorBoundary
+          key={activeProject.slug}
+          title="Case Study Unavailable"
+          onReset={handleCloseProject}
+        >
+          <Suspense
+            fallback={
+              <div className="architectural-grid flex min-h-screen items-center justify-center font-mono text-xs text-[var(--text-muted)]">
+                Loading {activeProject.shortTitle} Case Study...
+              </div>
+            }
+          >
+            <ProjectCaseStudyView
+              project={activeProject}
+              theme={theme}
+              onToggleTheme={toggleTheme}
+              onBack={handleCloseProject}
+            />
+          </Suspense>
+        </ErrorBoundary>
       ) : (
         <div className="architectural-grid animate-stage-enter min-h-screen">
           <ScrollProgressBar />
@@ -103,23 +268,23 @@ export function App() {
           />
 
           <main>
-            <HeroSection
-              theme={theme}
-              activeLens={activeLens}
-              onSelectLens={setActiveLens}
-              onCopyEmail={handleCopyEmail}
-              emailCopied={emailCopied}
-            />
+            <HeroSection />
 
             <ProjectsGrid
-              activeLens={activeLens}
-              onResetLens={() => setActiveLens('All Systems')}
-              onOpenCaseStudy={setActiveProject}
+              theme={theme}
+              activeLens="All Systems"
+              onResetLens={() => { }}
+              onOpenCaseStudy={handleOpenProject}
             />
 
-            <ArchitectureMatrix activeLens={activeLens} />
+            <ArchitectureMatrix onOpenCaseStudy={handleOpenProject} />
 
-            <ExperienceTimeline onSelectExperience={setActiveExperience} />
+            <EngineeringPrinciplesBand onOpenCaseStudy={handleOpenProject} />
+
+            <ExperienceTimeline
+              onSelectExperience={setActiveExperience}
+              onOpenCaseStudy={handleOpenProject}
+            />
 
             <LeadershipSection />
 
@@ -131,6 +296,7 @@ export function App() {
           <ExperienceModal
             experience={activeExperience}
             onClose={() => setActiveExperience(null)}
+            onOpenCaseStudy={handleOpenProject}
           />
 
           <CertificateLightbox

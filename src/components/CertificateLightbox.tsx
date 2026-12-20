@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Award, BadgeCheck, ChevronLeft, ChevronRight, Clock, X } from 'lucide-react';
-import { CERTIFICATES, CertificateItem } from '../data/portfolio';
+import { assetUrl, CERTIFICATES, CertificateItem } from '../data/portfolio';
 
 interface CertificateLightboxProps {
   certificate: CertificateItem | null;
@@ -167,7 +167,7 @@ export const CertificateLightbox: React.FC<CertificateLightboxProps> = ({
           ) : !imgFailed ? (
             <img
               key={certificate.imagePath}
-              src={encodeURI(certificate.imagePath)}
+              src={assetUrl(certificate.imagePath)}
               alt={`${certificate.issuer} — ${certificate.title} certificate`}
               onError={() => setImgFailed(true)}
               className="max-h-[68vh] w-auto max-w-full rounded-lg border border-[var(--border-hairline)] bg-white object-contain shadow-sm"

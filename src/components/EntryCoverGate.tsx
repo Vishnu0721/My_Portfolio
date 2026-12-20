@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ArrowRight, FileDown, MapPin } from 'lucide-react';
-import { PROFILE } from '../data/portfolio';
+import { assetUrl, PROFILE } from '../data/portfolio';
 import { ThemeMode } from '../hooks/useTheme';
 import { PortraitImage } from './PortraitImage';
 import { ThemeToggle } from './ThemeToggle';
@@ -159,7 +159,7 @@ export const EntryCoverGate: React.FC<EntryCoverGateProps> = ({
                 </button>
 
                 <a
-                  href={PROFILE.resumePdfUrl}
+                  href={assetUrl(PROFILE.resumePdfUrl)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 rounded-[4px] border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-4 py-3 font-mono text-xs font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--accent-primary-border)] hover:text-[var(--accent-primary)]"

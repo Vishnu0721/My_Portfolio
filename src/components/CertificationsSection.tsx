@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { ArrowUpRight, Award, BadgeCheck, ChevronDown, ChevronUp, Clock } from 'lucide-react';
-import { CERTIFICATES, CertificateItem } from '../data/portfolio';
+import { assetUrl, CERTIFICATES, CertificateItem } from '../data/portfolio';
 import { ScrollReveal } from './ScrollReveal';
 
 interface CertificationsSectionProps {
@@ -55,7 +55,7 @@ const RowHoverPreview: React.FC<{ cert: CertificateItem; flipBelow?: boolean }> 
       <div className="aspect-[4/3] w-full overflow-hidden rounded-lg bg-[var(--bg-subtle)]">
         {!failed ? (
           <img
-            src={encodeURI(cert.imagePath)}
+            src={assetUrl(cert.imagePath)}
             alt=""
             onError={() => setFailed(true)}
             className="h-full w-full bg-white object-cover object-top"

@@ -15,7 +15,7 @@ import {
   Play,
   Sparkles,
 } from 'lucide-react';
-import { ProjectItem } from '../data/portfolio';
+import { assetUrl, ProjectItem } from '../data/portfolio';
 import { ThemeMode } from '../hooks/useTheme';
 import { ArchitectureBlueprint } from './ArchitectureBlueprint';
 import { ErrorBoundary } from './ErrorBoundary';
@@ -510,7 +510,7 @@ export const ProjectCaseStudyView: React.FC<ProjectCaseStudyViewProps> = ({
                         >
                           {!thumbFailed ? (
                             <img
-                              src={encodeURI(slide.src)}
+                              src={assetUrl(slide.src)}
                               alt={slide.viewLabel}
                               loading="lazy"
                               onError={() =>

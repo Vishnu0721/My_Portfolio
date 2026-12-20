@@ -1,4 +1,5 @@
 import React from 'react';
+import { ArrowDownRight, ArrowRight } from 'lucide-react';
 import { PROFILE } from '../data/portfolio';
 import { HeroSystemConsole } from './HeroSystemConsole';
 
@@ -15,14 +16,14 @@ export const HeroSection: React.FC = () => {
   return (
     <section
       id="top"
-      className="relative overflow-hidden border-b border-[var(--border-hairline)] py-12 sm:py-16 lg:py-20"
+      className="relative overflow-hidden border-b border-[var(--border-hairline)] py-10 sm:py-12 lg:py-14"
     >
       <div
         aria-hidden="true"
         className="pointer-events-none absolute -top-24 right-0 h-80 w-80 rounded-full bg-[var(--accent-primary)]/8 blur-[100px]"
       />
 
-      <div className="relative mx-auto grid max-w-7xl grid-cols-1 items-center gap-10 px-4 sm:px-6 lg:grid-cols-[1.18fr_0.82fr] lg:gap-12 lg:px-8">
+      <div className="relative mx-auto grid max-w-7xl grid-cols-1 items-center gap-8 px-4 sm:px-6 lg:grid-cols-[1.22fr_0.78fr] lg:gap-10 lg:px-8">
         {/* Left Column: Engineering Proof & Direct Profile Links */}
         <div>
           <div className="inline-flex items-center gap-2 rounded-full border border-[var(--accent-secondary-border)] bg-[var(--accent-secondary-soft)] px-3.5 py-1.5 font-mono text-xs font-semibold text-[var(--accent-secondary)]">
@@ -66,6 +67,27 @@ export const HeroSection: React.FC = () => {
                 {tech}
               </span>
             ))}
+          </div>
+
+          {/* Primary Action CTAs */}
+          <div className="mt-7 flex flex-wrap items-center gap-3">
+            <a
+              href="#projects"
+              data-cursor-mode="magnetic"
+              className="group inline-flex items-center gap-2 rounded-[4px] bg-[var(--accent-primary)] px-5 py-2.5 font-display text-sm font-semibold text-white shadow-sm transition-all hover:-translate-y-0.5 hover:opacity-95 dark:text-[var(--bg-canvas)]"
+            >
+              <span>Inspect Projects</span>
+              <ArrowDownRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:translate-y-0.5" />
+            </a>
+
+            <a
+              href="#contact"
+              data-cursor-mode="magnetic"
+              className="group inline-flex items-center gap-2 rounded-[4px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-5 py-2.5 font-mono text-xs font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--accent-primary-border)] hover:text-[var(--accent-primary)]"
+            >
+              <span>Get in Touch</span>
+              <ArrowRight className="h-3.5 w-3.5 text-[var(--accent-primary)] transition-transform group-hover:translate-x-0.5" />
+            </a>
           </div>
         </div>
 

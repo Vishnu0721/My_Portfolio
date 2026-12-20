@@ -6,7 +6,7 @@ import { PortraitImage } from './PortraitImage';
 export const HeroSystemConsole: React.FC = () => {
   return (
     <div
-      className="editorial-card mx-auto w-full max-w-[308px] rounded-[4px] p-3.5 lg:ml-auto lg:mr-0"
+      className="editorial-card mx-auto w-full max-w-[348px] rounded-[4px] p-4 lg:ml-auto lg:mr-0"
       aria-label="Bathakari Vishnu profile card and verified links"
     >
       {/* Portrait Frame (compact chest-up editorial crop) */}

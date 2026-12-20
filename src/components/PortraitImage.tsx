@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { PROFILE } from '../data/portfolio';
+import { assetUrl, PROFILE } from '../data/portfolio';
 
 interface PortraitImageProps {
   className?: string;
@@ -33,7 +33,7 @@ export const PortraitImage: React.FC<PortraitImageProps> = ({
 
   return (
     <img
-      src={activeSrc}
+      src={assetUrl(activeSrc)}
       alt={alt}
       width={960}
       height={1280}

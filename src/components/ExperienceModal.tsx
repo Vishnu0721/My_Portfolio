@@ -11,7 +11,7 @@ import {
   MapPin,
   X,
 } from 'lucide-react';
-import { ExperienceItem, PROJECTS, ProjectItem } from '../data/portfolio';
+import { assetUrl, ExperienceItem, PROJECTS, ProjectItem } from '../data/portfolio';
 
 interface ExperienceModalProps {
   experience: ExperienceItem | null;
@@ -171,7 +171,7 @@ export const ExperienceModal: React.FC<ExperienceModalProps> = ({
                 <div className="flex flex-1 items-center justify-center rounded-lg bg-[var(--bg-subtle)] p-2">
                   {!imgFailed && experience.certificatePath ? (
                     <img
-                      src={encodeURI(experience.certificatePath)}
+                      src={assetUrl(experience.certificatePath)}
                       alt={experience.certificateTitle || experience.company}
                       onError={() => setImgFailed(true)}
                       className="max-h-[56vh] w-auto max-w-full rounded-md border border-[var(--border-hairline)] bg-white object-contain shadow-xs"

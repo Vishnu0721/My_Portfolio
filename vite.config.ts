@@ -32,7 +32,7 @@ const buildMeta = getBuildMetadata();
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
-  base: '/',
+  base: './',
   define: {
     __APP_VERSION__: JSON.stringify(buildMeta.version),
     __BUILD_DATE__: JSON.stringify(buildMeta.buildDate),

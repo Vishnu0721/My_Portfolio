@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { ArrowLeft, FileDown, Menu, X } from 'lucide-react';
-import { PROFILE } from '../data/portfolio';
+import { assetUrl, PROFILE } from '../data/portfolio';
 import { ThemeMode } from '../hooks/useTheme';
 import { ThemeToggle } from './ThemeToggle';
 
@@ -81,7 +81,7 @@ export const Navbar: React.FC<NavbarProps> = ({
         <div className="hidden items-center gap-2.5 md:flex">
           <ThemeToggle theme={theme} onToggle={onToggleTheme} />
           <a
-            href={PROFILE.resumePdfUrl}
+            href={assetUrl(PROFILE.resumePdfUrl)}
             target="_blank"
             rel="noopener noreferrer"
             data-cursor-mode="magnetic"
@@ -135,7 +135,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               <span>Cover</span>
             </button>
             <a
-              href={PROFILE.resumePdfUrl}
+              href={assetUrl(PROFILE.resumePdfUrl)}
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => setMobileOpen(false)}

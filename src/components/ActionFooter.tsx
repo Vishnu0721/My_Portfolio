@@ -14,7 +14,7 @@ import {
   Phone,
   Send,
 } from 'lucide-react';
-import { PROFILE } from '../data/portfolio';
+import { assetUrl, PROFILE } from '../data/portfolio';
 import { ScrollReveal } from './ScrollReveal';
 
 interface ActionFooterProps {
@@ -180,7 +180,7 @@ export const ActionFooter: React.FC<ActionFooterProps> = ({ onCopyEmail, emailCo
                     </a>
 
                     <a
-                      href={PROFILE.resumePdfUrl}
+                      href={assetUrl(PROFILE.resumePdfUrl)}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 font-mono text-xs font-semibold text-slate-800 transition-colors hover:border-blue-500/50 hover:text-[#2563EB] dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-100 dark:hover:border-blue-500/50 dark:hover:text-[#38BDF8]"

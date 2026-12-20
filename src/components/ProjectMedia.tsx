@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { assetUrl } from '../data/portfolio';
 import { CropInset } from '../data/portfolio';
 
 interface ProjectMediaProps {
@@ -132,16 +133,16 @@ export const ProjectMedia: React.FC<ProjectMediaProps> = ({
             playsInline
             autoPlay={!playOnHover}
             preload="metadata"
-            poster={effectivePoster ? encodeURI(effectivePoster) : undefined}
+            poster={effectivePoster ? assetUrl(effectivePoster) : undefined}
             onError={() => setVideoFailed(true)}
             style={cropStyle}
             className="transition-transform duration-500 group-hover:scale-[1.03]"
           >
-            <source src={encodeURI(videoSrc!)} />
+            <source src={assetUrl(videoSrc!)} />
           </video>
         ) : effectivePoster && !imgFailed ? (
           <img
-            src={encodeURI(effectivePoster)}
+            src={assetUrl(effectivePoster)}
             alt={alt}
             loading="lazy"
             decoding="async"

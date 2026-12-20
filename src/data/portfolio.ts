@@ -145,6 +145,27 @@ export interface CertificateItem {
  * Update profile URLs, live deployment URLs (`liveUrl`), project screenshots,
  * and certificate image paths below.
  */
+/**
+ * Resolve any public asset path safely across root (`/`) and subpath
+ * deployments (e.g. GitHub Pages `/My_Portfolio/` via Vite `base: './'`).
+ */
+export function assetUrl(path: string): string {
+  if (!path) return '';
+  if (/^(https?:)?\/\//i.test(path) || path.startsWith('data:') || path.startsWith('blob:')) {
+    return path;
+  }
+  const base = import.meta.env.BASE_URL || '/';
+  const normalizedBase = base.endsWith('/') ? base : `${base}/`;
+  const cleanPath = path.replace(/^\/+/, '');
+  let decoded = cleanPath;
+  try {
+    decoded = decodeURI(cleanPath);
+  } catch {
+    decoded = cleanPath;
+  }
+  return encodeURI(`${normalizedBase}${decoded}`);
+}
+
 export const PROFILE: ProfileConfig = {
   monogram: 'BV · SYS.27',
   navMonogram: 'BV · 27',
